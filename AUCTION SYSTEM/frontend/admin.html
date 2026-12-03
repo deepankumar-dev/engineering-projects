@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Auction House Admin Dashboard — Manage users, auction items, categories, announcements."/>
+  <title>Auction House — Admin Panel</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    body { background: var(--cream); }
+    .layout { display: flex; min-height: 100vh; }
+    .section-content { display: none; }
+    .section-content.active { display: block; }
+    /* Admin sidebar accent */
+    .sidebar { background: linear-gradient(180deg, #1A0510, #2D0A13); }
+    .sidebar-logo h2 { color: var(--gold); }
+    /* Admin badge */
+    .admin-badge { background: linear-gradient(135deg, var(--gold), var(--gold-dk)); color: var(--mahogany-dk); font-weight: 700; font-size: 0.72rem; padding: 2px 8px; border-radius: 10px; letter-spacing: 0.5px; }
+    /* Item form card */
+    .form-section { background: var(--white); border-radius: var(--radius-md); padding: 28px; box-shadow: var(--shadow-sm); border: 1px solid var(--cream-dk); margin-bottom: 24px; }
+    .form-section h3 { font-family: var(--font-heading); color: var(--mahogany); margin-bottom: 20px; font-size: 1.3rem; display: flex; align-items: center; gap: 10px; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+    /* User row */
+    .user-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; background: var(--white); border-radius: var(--radius-sm); margin-bottom: 10px; border: 1px solid var(--cream-dk); box-shadow: var(--shadow-sm); transition: var(--transition); }
+    .user-row:hover { box-shadow: var(--shadow-md); }
+    .user-info { display: flex; align-items: center; gap: 14px; }
+    .user-avatar { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, var(--mahogany), var(--mahogany-lt)); display: flex; align-items: center; justify-content: center; color: var(--gold); font-weight: 700; font-size: 0.9rem; }
+    .user-details h4 { color: var(--mahogany); font-weight: 600; font-size: 0.95rem; }
+    .user-details span { font-size: 0.8rem; color: var(--gray-600); }
+    /* Category row */
+    .cat-chip { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; background: var(--white); border-radius: 40px; border: 1px solid var(--cream-dk); box-shadow: var(--shadow-sm); font-weight: 500; }
+    .categories-wrap { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    /* Announcement form */
+    .priority-btns { display: flex; gap: 8px; }
+    .priority-btn { padding: 8px 18px; border-radius: 20px; border: 2px solid transparent; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: var(--transition); }
+    .priority-btn.low    { border-color: var(--success); color: var(--success); }
+    .priority-btn.medium { border-color: var(--warning); color: var(--warning); }
+    .priority-btn.high   { border-color: var(--error); color: var(--error); }
+    .priority-btn.selected.low    { background: var(--success); color: white; }
+    .priority-btn.selected.medium { background: var(--warning); color: white; }
+    .priority-btn.selected.high   { background: var(--error); color: white; }
+    /* Image preview */
+    #imagePreview { width: 100%; height: 180px; object-fit: cover; border-radius: var(--radius-sm); border: 2px dashed var(--gray-200); display: none; margin-top: 8px; }
+    /* Stat card gold variation */
+    .stat-card.gold .stat-icon { background: linear-gradient(135deg, var(--gold-dk), var(--gold)); }
+    .stat-card.gold .stat-info h3 { color: var(--gold-dk); }
+  </style>
+</head>
+<body>
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <span class="logo-icon">🔨</span>
+      <span>Auction House</span>
+      <span class="admin-badge">ADMIN</span>
+    </div>
+    <div class="navbar-nav">
+      <a class="nav-link" onclick="showSection('overview')" href="#">📊 Overview</a>
+      <a class="nav-link" onclick="showSection('items')" href="#">🏺 Items</a>
+      <a class="nav-link" onclick="showSection('users')" href="#">👥 Users</a>
+      <a class="nav-link" onclick="showSection('categories')" href="#">🗂️ Categories</a>
+      <a class="nav-link" onclick="showSection('announcements')" href="#">📢 Announcements</a>
+      <a class="nav-link" onclick="showSection('feedback')" href="#">⭐ Feedback</a>
+    </div>
+    <div class="navbar-right">
+      <div class="user-avatar-btn">
+        <div class="avatar-circle" id="avatarInitials">A</div>
+        <span id="adminName">Admin</span>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">Sign Out</button>
+    </div>
+  </nav>
+
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <h2>⚙️ Admin Panel</h2>
+        <p style="color:rgba(201,168,76,0.5);font-size:0.78rem;margin-top:3px;">Full Control</p>
+      </div>
+      <span class="sidebar-section-title">Dashboard</span>
+      <div class="sidebar-link active" id="sl-overview"      onclick="showSection('overview')"><span class="icon">📊</span>Overview</div>
+      <span class="sidebar-section-title">Manage</span>
+      <div class="sidebar-link" id="sl-items"         onclick="showSection('items')"><span class="icon">🏺</span>Auction Items</div>
+      <div class="sidebar-link" id="sl-users"         onclick="showSection('users')"><span class="icon">👥</span>Users</div>
+      <div class="sidebar-link" id="sl-categories"    onclick="showSection('categories')"><span class="icon">🗂️</span>Categories</div>
+      <div class="sidebar-link" id="sl-announcements" onclick="showSection('announcements')"><span class="icon">📢</span>Announcements</div>
+      <div class="sidebar-link" id="sl-feedback"      onclick="showSection('feedback')"><span class="icon">⭐</span>Feedback</div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- ═══ OVERVIEW ═══ -->
+      <div id="sec-overview" class="section-content active">
+        <div class="page-header"><h1>Dashboard Overview</h1><p>System activity at a glance.</p></div>
+        <div class="stats-grid" id="statsGrid">
+          <div class="spinner-wrap" style="grid-column:1/-1;"><div class="spinner"></div></div>
+        </div>
+        <hr class="gold-line"/>
+        <div class="page-header" style="margin-bottom:16px;"><h1>Recent Auction Items</h1></div>
+        <div id="recentItemsWrap">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Item</th><th>Category</th><th>Current Bid</th><th>Status</th><th>Ends</th></tr></thead>
+              <tbody id="recentItemsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ AUCTION ITEMS ═══ -->
+      <div id="sec-items" class="section-content">
+        <div class="page-header"><h1>Auction Items</h1><p>Add new auction items and manage existing lots.</p></div>
+
+        <!-- Add Item Form -->
+        <div class="form-section">
+          <h3>➕ Add New Auction Item</h3>
+          <form id="addItemForm" onsubmit="addItem(event)">
+            <div class="form-group">
+              <label class="form-label" for="itemTitle">Item Title *</label>
+              <input id="itemTitle" type="text" class="form-input" placeholder="e.g. Victorian Mahogany Writing Desk" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="itemDesc">Description</label>
+              <textarea id="itemDesc" class="form-textarea" placeholder="Detailed description of the item, provenance, condition…"></textarea>
+            </div>
+            <div class="form-grid-3">
+              <div class="form-group">
+                <label class="form-label" for="itemCategory">Category *</label>
+                <select id="itemCategory" class="form-select" required>
+                  <option value="">Select Category</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="itemPrice">Starting Price ($) *</label>
+                <input id="itemPrice" type="number" class="form-input" placeholder="e.g. 5000" min="1" step="0.01" required/>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="itemStatus">Status</label>
+                <select id="itemStatus" class="form-select">
+                  <option value="active">Active</option>
+                  <option value="upcoming">Upcoming</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="itemStartTime">Start Date &amp; Time *</label>
+                <input id="itemStartTime" type="datetime-local" class="form-input" required/>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="itemEndTime">End Date &amp; Time *</label>
+                <input id="itemEndTime" type="datetime-local" class="form-input" required/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="itemImageUrl">Image URL</label>
+              <input id="itemImageUrl" type="url" class="form-input" placeholder="https://..." oninput="previewImage(this.value)"/>
+              <img id="imagePreview" alt="Item preview"/>
+            </div>
+            <button type="submit" id="addItemBtn" class="btn btn-primary">🔨 Create Auction Item</button>
+          </form>
+        </div>
+
+        <!-- Items Table -->
+        <div class="form-section">
+          <h3>📋 All Auction Items</h3>
+          <div class="filter-bar" style="padding:0;box-shadow:none;background:transparent;margin-bottom:16px;">
+            <input type="text" id="adminItemSearch" class="form-input search-input" placeholder="🔍 Search items…" oninput="filterAdminItems()"/>
+            <select id="adminStatusFilter" class="form-select" onchange="filterAdminItems()" style="min-width:130px;">
+              <option value="">All Status</option>
+              <option value="active">Active</option>
+              <option value="upcoming">Upcoming</option>
+              <option value="sold">Sold</option>
+              <option value="expired">Expired</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Item</th><th>Category</th><th>Start Price</th><th>Current Bid</th><th>Status</th><th>End Date</th><th>Actions</th></tr></thead>
+              <tbody id="adminItemsBody">
+                <tr><td colspan="8" style="text-align:center;padding:30px;"><div class="spinner" style="margin:0 auto;"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ USERS ═══ -->
+      <div id="sec-users" class="section-content">
+        <div class="page-header"><h1>User Management</h1><p>View and manage registered users.</p></div>
+        <div class="form-section" style="padding:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <h3 style="margin:0;">👥 Registered Users</h3>
+            <input type="text" id="userSearch" class="form-input" placeholder="🔍 Search users…" style="max-width:260px;" oninput="filterUsers()"/>
+          </div>
+          <div id="usersList">
+            <div class="spinner-wrap"><div class="spinner"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ CATEGORIES ═══ -->
+      <div id="sec-categories" class="section-content">
+        <div class="page-header"><h1>Categories</h1><p>Manage item categories.</p></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+          <div class="form-section">
+            <h3>➕ Add Category</h3>
+            <form id="addCategoryForm" onsubmit="addCategory(event)">
+              <div class="form-group">
+                <label class="form-label" for="catName">Category Name *</label>
+                <input id="catName" type="text" class="form-input" placeholder="e.g. Fine Wines" required/>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="catIcon">Icon (Emoji)</label>
+                <input id="catIcon" type="text" class="form-input" placeholder="🍷" maxlength="4"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="catDesc">Description</label>
+                <textarea id="catDesc" class="form-textarea" placeholder="What items go in this category?" style="min-height:80px;"></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary btn-full">Add Category</button>
+            </form>
+          </div>
+          <div class="form-section">
+            <h3>📂 Existing Categories</h3>
+            <div id="categoriesList">
+              <div class="spinner-wrap"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ ANNOUNCEMENTS ═══ -->
+      <div id="sec-announcements" class="section-content">
+        <div class="page-header"><h1>Announcements</h1><p>Post news and updates for users.</p></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+          <div class="form-section">
+            <h3>📢 Post Announcement</h3>
+            <form id="addAnnouncementForm" onsubmit="addAnnouncement(event)">
+              <div class="form-group">
+                <label class="form-label" for="annTitle">Title *</label>
+                <input id="annTitle" type="text" class="form-input" placeholder="Announcement headline" required/>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="annContent">Content *</label>
+                <textarea id="annContent" class="form-textarea" placeholder="Full announcement content…" required></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Priority</label>
+                <div class="priority-btns">
+                  <button type="button" class="priority-btn low"    onclick="setPriority('low')"    id="pb-low">Low</button>
+                  <button type="button" class="priority-btn medium selected" onclick="setPriority('medium')" id="pb-medium">Medium</button>
+                  <button type="button" class="priority-btn high"   onclick="setPriority('high')"   id="pb-high">High</button>
+                </div>
+                <input type="hidden" id="annPriority" value="medium"/>
+              </div>
+              <button type="submit" class="btn btn-primary btn-full">Publish Announcement</button>
+            </form>
+          </div>
+          <div class="form-section">
+            <h3>📋 Posted Announcements</h3>
+            <div id="announcementsAdminList">
+              <div class="spinner-wrap"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ FEEDBACK ═══ -->
+      <div id="sec-feedback" class="section-content">
+        <div class="page-header"><h1>User Feedback</h1><p>View all submitted reviews and ratings.</p></div>
+        <div class="form-section">
+          <h3>⭐ All Reviews</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>User</th><th>Rating</th><th>Title</th><th>Comment</th><th>Item</th><th>Date</th></tr></thead>
+              <tbody id="feedbackAdminBody">
+                <tr><td colspan="6" style="text-align:center;padding:30px;"><div class="spinner" style="margin:0 auto;"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

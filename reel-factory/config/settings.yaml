@@ -1,0 +1,107 @@
+# Non-secret settings only. API keys go in environment variables / .env.
+
+# Facts may only come from these sites. Add a domain here to allow a new
+# source (e.g. a TMDB or news host) -- no validation code changes needed.
+# Note: the M2 fetcher only knows how to read *.wikipedia.org.
+allowed_source_domains:
+  - wikipedia.org
+  - wikidata.org
+
+# --- research ---
+min_source_chars: 3000     # shorter articles produce thin videos
+max_prompt_chars: 30000    # how much article text the LLM sees
+min_facts: 5
+max_facts: 12
+min_evidence_chars: 20
+
+# a stage that has run this many times may not be resumed (stops retry loops)
+max_attempts: 3
+
+# --- script ---
+target_duration_sec: 20
+
+llm:
+  # Fallback order. "name" uses llm.models; "name:model" names the model. Supported: gemini, groq (env GROQ_API_KEY).
+  # The next entry is tried when one fails (e.g. 503 "high demand", or quota). verify only uses entries
+  # that differ from the one that wrote the script, so keep at least two (see verify.require_independent_verifier).
+  providers: [gemini, "gemini:gemini-3.5-flash-lite", groq]   # flash-lite name taken from Google's own 404 reply; confirm in their model list
+  timeout_sec: 30
+  max_retries: 2           # retries after an invalid answer, per provider
+  models:
+    # Verify the current model name and free-tier limits in Google's docs.
+    gemini: gemini-2.5-flash
+    groq: openai/gpt-oss-120b   # listed as a production text model in Groq's docs on 2026-10-14; llama-3.3-70b-versatile gave 404 on this account; confirm
+
+verify:
+  llm_passes: 2            # independent semantic checks; any one failing fails the job
+  min_quote_chars: 10
+  blocked_terms_file: blocked_terms.txt
+  allowed_capitalized: []  # capitalized words permitted in image prompts
+  require_independent_verifier: true   # the verifier model must differ from the writer; false = say so in the report
+
+fact_check:
+  min_text_evidence_overlap: 0.5   # share of the fact's content words that must appear in its evidence
+  wordlists_file: wordlists.yaml   # stopwords, negations, quantifiers, injection patterns
+
+# --- pictures: ONE provider makes all pictures of a video; a mid-job failure fails the stage (resumable) ---
+images:
+  providers: [cloudflare, pollinations]   # tried in order, but only providers with enabled: true and credentials
+  size: 1024                 # square side, requested where the provider accepts it (Cloudflare takes no size)
+  min_side: 512
+  timeout_sec: 90
+  max_prompt_chars: 2048     # scene image_prompt + style suffix (+ variant hint) must fit; checked in write_script and images
+  invalid_retries: 2         # asks again this many times when a provider returns junk or a blank picture
+  cloudflare:                # env: CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN
+    enabled: true
+    model: "@cf/black-forest-labs/flux-1-schnell"
+    steps: 4
+    # Free quota is 10,000 neurons/day, reset 00:00 UTC. A reply containing one of these means "quota
+    # used up" (fail with retry-after, no backoff). UNVERIFIED wording: adjust after seeing a real one.
+    quota_markers: ["daily free allocation", "free allocation", "neurons", "4006"]
+  pollinations:
+    enabled: false           # off by default: anonymous use is throttled (~1 request per 15 s), terms unreviewed
+    base_url: "https://image.pollinations.ai/prompt"
+    min_interval_sec: 15
+
+# --- narration: ONE voice narrates a whole video ---
+tts:
+  providers: [piper, edge]   # "cloudflare_melotts" is a reserved slot (not built)
+  piper:
+    enabled: true
+    # Nothing is downloaded automatically. Put a voice's .onnx (+ .onnx.json) under assets/voices/,
+    # then fill these three in. `license` is REQUIRED and is recorded in every video's provenance.
+    model_file: ""           # e.g. assets/voices/<name>.onnx
+    voice: ""                # e.g. <name>
+    license: ""              # copy from the voice's model card
+  edge:
+    enabled: false           # unofficial service; never used in CI
+    voice: "en-US-AriaNeural"
+    rate: "+0%"
+  min_clip_sec: 0.3
+  max_clip_sec: 40
+  min_words_per_sec: 0.8
+  max_words_per_sec: 6
+  min_peak_db: -30           # a clip whose loudest moment is quieter than this is treated as silent
+
+# --- finished video: limits, safe zones, encode (pixels are at 1080x1920) ---
+video:
+  min_sec: 8               # real total length (spoken hook + scenes + tails) must be within min..max
+  max_sec: 45              # verify Instagram's current Reel limits in Meta's docs
+  safe_top: 250            # Instagram's UI covers the top and bottom of the screen
+  safe_bottom: 380
+  safe_side: 64
+  window_border: 6         # accent ring around the picture; drawn inside the safe zones
+  tail_sec: 0.35           # silence after each spoken segment
+  zoom_max: 1.08           # Ken Burns zoom, at most 8%
+  zoom_upscale: 4          # upscale the picture 4x before zoompan so the zoom can't jitter
+  crf: 20
+  normalize_audio: true
+
+# --- orchestrator: `python -m reelfactory orchestrate` (one job per run; never publishes) ---
+orchestrator:
+  topics_file: topics.yaml   # curated list; the model never chooses topics
+  max_pending_review: 3      # stop starting new jobs while this many rendered videos await your approval
+  max_llm_calls: 90          # hard stop per run; worst case for a job rewritten max_rewrites times is 82 (see orchestrator.worst_case_llm_calls)
+  max_rewrites: 2            # verify rejected the script -> write_script again with the reviewer's notes, at most this often
+  max_run_sec: 1500
+  lock_stale_sec: 7200

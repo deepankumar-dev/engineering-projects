@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Auction House User Dashboard — Browse items, place bids, manage payments, and leave feedback."/>
+  <title>Auction House — User Dashboard</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    body { background: var(--cream); }
+    .layout { display: flex; min-height: 100vh; }
+    /* Bid Modal */
+    .bid-current { background: linear-gradient(135deg, var(--mahogany), var(--mahogany-lt)); border-radius: var(--radius-md); padding: 20px; color: var(--white); text-align: center; margin-bottom: 20px; }
+    .bid-current .amount { font-family: var(--font-heading); font-size: 2.4rem; color: var(--gold); }
+    .bid-current .label  { font-size: 0.82rem; opacity: 0.7; }
+    /* Payment Card */
+    .payment-card { background: linear-gradient(135deg, var(--mahogany-dk), var(--mahogany)); color: var(--white); border-radius: var(--radius-md); padding: 24px; margin-bottom: 16px; position: relative; overflow: hidden; }
+    .payment-card::after { content: '💳'; position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-size: 3rem; opacity: 0.15; }
+    .payment-card .card-number { font-size: 1.1rem; letter-spacing: 4px; margin: 12px 0 8px; color: var(--gold-lt); }
+    .payment-card .card-meta { display: flex; justify-content: space-between; font-size: 0.82rem; opacity: 0.7; }
+    .payment-card.is-default { border: 2px solid var(--gold); }
+    /* Feedback Card */
+    .feedback-card { background: var(--white); border-radius: var(--radius-md); padding: 20px; border: 1px solid var(--cream-dk); box-shadow: var(--shadow-sm); margin-bottom: 16px; }
+    .feedback-card .reviewer { font-weight: 600; color: var(--mahogany); }
+    /* Section Content */
+    .section-content { display: none; }
+    .section-content.active { display: block; }
+    /* Hero Banner */
+    .welcome-banner { background: linear-gradient(135deg, var(--mahogany-dk), var(--mahogany)); border-radius: var(--radius-lg); padding: 32px 40px; margin-bottom: 28px; display: flex; align-items: center; justify-content: space-between; color: var(--white); }
+    .welcome-banner h2 { font-family: var(--font-heading); font-size: 1.8rem; }
+    .welcome-banner p { color: rgba(250,246,238,0.75); margin-top: 6px; }
+    .welcome-banner .banner-icon { font-size: 5rem; opacity: 0.2; }
+  </style>
+</head>
+<body>
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <span class="logo-icon">🔨</span>
+      <span>Auction House</span>
+    </div>
+    <div class="navbar-nav">
+      <a class="nav-link active" onclick="showSection('auctions')" href="#">🏺 Auctions</a>
+      <a class="nav-link" onclick="showSection('announcements')" href="#">📢 Announcements</a>
+      <a class="nav-link" onclick="showSection('payments')" href="#">💳 Payments</a>
+      <a class="nav-link" onclick="showSection('feedback')" href="#">⭐ Feedback</a>
+    </div>
+    <div class="navbar-right">
+      <div class="user-avatar-btn" id="userBtn">
+        <div class="avatar-circle" id="avatarInitials">?</div>
+        <span id="userName">Loading…</span>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">Sign Out</button>
+    </div>
+  </nav>
+
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <h2>🔨 Auction House</h2>
+        <p>User Dashboard</p>
+      </div>
+      <span class="sidebar-section-title">Browse</span>
+      <div class="sidebar-link active" id="sl-auctions" onclick="showSection('auctions')"><span class="icon">🏺</span>Live Auctions</div>
+      <div class="sidebar-link" id="sl-announcements" onclick="showSection('announcements')"><span class="icon">📢</span>Announcements</div>
+      <span class="sidebar-section-title">Account</span>
+      <div class="sidebar-link" id="sl-payments" onclick="showSection('payments')"><span class="icon">💳</span>Payment Methods</div>
+      <div class="sidebar-link" id="sl-feedback" onclick="showSection('feedback')"><span class="icon">⭐</span>Leave Feedback</div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- ═══ AUCTIONS SECTION ═══ -->
+      <div id="sec-auctions" class="section-content active">
+        <div class="welcome-banner">
+          <div>
+            <h2>Welcome, <span id="welcomeName">Bidder</span>!</h2>
+            <p>Browse exclusive items and place your winning bid today.</p>
+          </div>
+          <span class="banner-icon">🏆</span>
+        </div>
+        <div class="page-header" style="margin-bottom:16px;">
+          <h1>Live Auctions</h1>
+          <p>Discover rare and exceptional pieces available right now.</p>
+        </div>
+        <div class="filter-bar">
+          <input type="text" id="searchInput" class="form-input search-input" placeholder="🔍 Search items…" oninput="filterItems()"/>
+          <select id="categoryFilter" class="form-select" onchange="filterItems()" style="min-width:160px;">
+            <option value="">All Categories</option>
+          </select>
+          <select id="statusFilter" class="form-select" onchange="filterItems()" style="min-width:140px;">
+            <option value="">All Status</option>
+            <option value="active">Active</option>
+            <option value="upcoming">Upcoming</option>
+            <option value="sold">Sold</option>
+          </select>
+        </div>
+        <div id="itemsGrid" class="items-grid">
+          <div class="spinner-wrap"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+      <!-- ═══ ANNOUNCEMENTS SECTION ═══ -->
+      <div id="sec-announcements" class="section-content">
+        <div class="page-header">
+          <h1>Announcements</h1>
+          <p>Latest news and updates from Auction House.</p>
+        </div>
+        <div id="announcementsList">
+          <div class="spinner-wrap"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+      <!-- ═══ PAYMENTS SECTION ═══ -->
+      <div id="sec-payments" class="section-content">
+        <div class="page-header" style="display:flex;justify-content:space-between;align-items:center;">
+          <div><h1>Payment Methods</h1><p>Manage your saved payment information.</p></div>
+          <button class="btn btn-primary" onclick="openAddPaymentModal()">+ Add Card</button>
+        </div>
+        <div id="paymentsList">
+          <div class="spinner-wrap"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+      <!-- ═══ FEEDBACK SECTION ═══ -->
+      <div id="sec-feedback" class="section-content">
+        <div class="page-header"><h1>Feedback</h1><p>Share your auction experience with the community.</p></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;">
+          <!-- Submit Feedback -->
+          <div class="card">
+            <div class="card-header"><h3>✍️ Write a Review</h3></div>
+            <div class="card-body">
+              <form id="feedbackForm" onsubmit="submitFeedback(event)">
+                <div class="form-group">
+                  <label class="form-label">Rating</label>
+                  <div class="star-input" id="starInput">
+                    <input type="radio" id="s5" name="rating" value="5"/><label for="s5">★</label>
+                    <input type="radio" id="s4" name="rating" value="4"/><label for="s4">★</label>
+                    <input type="radio" id="s3" name="rating" value="3"/><label for="s3">★</label>
+                    <input type="radio" id="s2" name="rating" value="2"/><label for="s2">★</label>
+                    <input type="radio" id="s1" name="rating" value="1"/><label for="s1">★</label>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="fbTitle">Review Title</label>
+                  <input id="fbTitle" type="text" class="form-input" placeholder="Summarize your experience" required/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="fbComment">Your Review</label>
+                  <textarea id="fbComment" class="form-textarea" placeholder="Tell us about your experience…" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Submit Review</button>
+              </form>
+            </div>
+          </div>
+          <!-- Recent Feedback -->
+          <div>
+            <h3 style="font-family:var(--font-heading);color:var(--mahogany);margin-bottom:16px;">Recent Reviews</h3>
+            <div id="feedbackList">
+              <div class="spinner-wrap"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ═══ BID MODAL ═══ -->
+  <div id="bidModal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>🔨 Place a Bid</h2>
+        <button class="modal-close" onclick="closeBidModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="bid-current">
+          <div class="label">Current Highest Bid</div>
+          <div class="amount" id="modalCurrentPrice">$0</div>
+          <div id="modalItemTitle" style="margin-top:8px;font-size:0.9rem;opacity:0.8;"></div>
+        </div>
+        <div id="bidHistoryWrap" style="margin-bottom:20px;">
+          <h4 style="font-family:var(--font-heading);color:var(--mahogany);margin-bottom:10px;">Bid History</h4>
+          <div class="table-wrap" style="max-height:180px;overflow-y:auto;">
+            <table><thead><tr><th>Bidder</th><th>Amount</th><th>Time</th></tr></thead>
+            <tbody id="bidHistoryBody"></tbody></table>
+          </div>
+        </div>
+        <form onsubmit="submitBid(event)">
+          <div class="form-group">
+            <label class="form-label" for="bidAmountInput">Your Bid Amount ($)</label>
+            <input id="bidAmountInput" type="number" class="form-input" placeholder="Enter bid amount" step="1" min="1" required/>
+            <p id="bidHint" style="font-size:0.82rem;color:var(--gray-600);margin-top:6px;"></p>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">⚡ Confirm Bid</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ ADD PAYMENT MODAL ═══ -->
+  <div id="paymentModal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>💳 Add Payment Method</h2>
+        <button class="modal-close" onclick="document.getElementById('paymentModal').classList.add('hidden')">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="paymentForm" onsubmit="addPaymentMethod(event)">
+          <div class="form-group">
+            <label class="form-label" for="cardHolder">Cardholder Name</label>
+            <input id="cardHolder" type="text" class="form-input" placeholder="John Doe" required/>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div class="form-group">
+              <label class="form-label" for="cardType">Card Type</label>
+              <select id="cardType" class="form-select" required>
+                <option value="visa">Visa</option>
+                <option value="mastercard">Mastercard</option>
+                <option value="amex">Amex</option>
+                <option value="discover">Discover</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cardLast4">Last 4 Digits</label>
+              <input id="cardLast4" type="text" class="form-input" placeholder="1234" maxlength="4" pattern="\d{4}" required/>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div class="form-group">
+              <label class="form-label" for="expiryMonth">Expiry Month</label>
+              <input id="expiryMonth" type="number" class="form-input" placeholder="12" min="1" max="12" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="expiryYear">Expiry Year</label>
+              <input id="expiryYear" type="number" class="form-input" placeholder="2028" min="2024" max="2040" required/>
+            </div>
+          </div>
+          <div class="form-group" style="display:flex;align-items:center;gap:10px;">
+            <input type="checkbox" id="isDefault" style="width:18px;height:18px;accent-color:var(--gold)"/>
+            <label for="isDefault" class="form-label" style="margin:0;cursor:pointer;">Set as default payment</label>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Save Card</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

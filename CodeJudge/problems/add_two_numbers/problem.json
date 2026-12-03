@@ -1,0 +1,12 @@
+{
+  "id": "add_two_numbers",
+  "title": "Add Two Numbers",
+  "description": "Read two space-separated integers from stdin and print their sum.",
+  "time_limit_seconds": 5,
+  "memory_limit": "256m",
+  "test_cases": [
+    { "input": "2 3\n", "expected_output": "5" },
+    { "input": "10 -4\n", "expected_output": "6" },
+    { "input": "0 0\n", "expected_output": "0" }
+  ]
+}

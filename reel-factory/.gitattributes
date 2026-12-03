@@ -1,0 +1,9 @@
+# Develop on Windows, deploy on Linux: keep LF in the repo so diffs, hashes and scripts behave the same.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.mp4 binary
+*.mp3 binary
+*.ttf binary
+*.otf binary
+*.onnx binary

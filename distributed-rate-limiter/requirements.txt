@@ -1,0 +1,6 @@
+fastapi==0.141.1
+uvicorn[standard]==0.41.0
+redis==6.4.0
+fakeredis==2.38.0
+lupa==2.8
+httpx==0.28.1

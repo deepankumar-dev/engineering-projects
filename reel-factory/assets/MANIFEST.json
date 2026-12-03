@@ -1,0 +1,22 @@
+{
+  "assets": [
+    {
+      "path": "assets/fonts/DejaVuSans-Bold.ttf",
+      "sha256": "b184b89e3c1075f22f6b71575b6fc20d4972b3cfd3b23322ca6fd596dcaef167",
+      "license_file": "assets/fonts/LICENSE_DEJAVU.txt",
+      "license_note": "",
+      "source": "copied from matplotlib's bundled fonts (DejaVu Fonts License); placeholder until Noto Sans is added",
+      "added": "2026-10-14",
+      "required": true
+    },
+    {
+      "path": "assets/fonts/NotoSans-Bold.ttf",
+      "sha256": "3a08a47daa00cade516425c15c57615aef2fd418ec9811a7b9f465088f92cc05",
+      "license_file": "assets/fonts/OFL.txt",
+      "license_note": "",
+      "source": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/NotoSans/full/ttf/NotoSans-Bold.ttf (Noto Sans Bold; license text from https://github.com/notofonts/latin-greek-cyrillic/blob/main/OFL.txt)",
+      "added": "2026-10-14",
+      "required": true
+    }
+  ]
+}

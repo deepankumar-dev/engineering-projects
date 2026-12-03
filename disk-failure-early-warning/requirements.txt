@@ -1,0 +1,2 @@
+numpy
+wmi ; platform_system == "Windows"

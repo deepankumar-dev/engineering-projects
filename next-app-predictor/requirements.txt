@@ -1,0 +1,6 @@
+cryptography
+keyring
+pytest
+# added in later stages:
+# pandas
+# scikit-learn

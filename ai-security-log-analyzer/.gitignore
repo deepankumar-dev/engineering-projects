@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.db
+.pytest_cache/
+.streamlit/secrets.toml
+*.db
+.cache/
+llm_cache/

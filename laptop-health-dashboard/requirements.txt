@@ -1,0 +1,6 @@
+numpy
+scikit-learn
+psutil
+matplotlib
+squarify
+wmi ; platform_system == "Windows"

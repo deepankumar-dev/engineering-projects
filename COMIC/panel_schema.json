@@ -1,0 +1,29 @@
+{
+  "$comment": "One moment per panel, max 3 characters per panel. Identity strings come from characters.md and are pasted unchanged. Logging fields support model comparison in Phase 0.",
+  "panel": {
+    "id": "p03_02",
+    "page": 3,
+    "index": 2,
+    "moment": "one sentence describing a single moment",
+    "characters": ["nith", "enemy"],
+    "shot": "wide | medium | close-up",
+    "setting": "short location description",
+    "dialogue": [],
+    "prompt": "full prompt sent to the model, incl. identity strings",
+    "negative_prompt": "",
+    "log": {
+      "model": "model name and version",
+      "seed": 0,
+      "params": {},
+      "output_file": "output/p03_02_v1.png",
+      "timestamp": "ISO 8601",
+      "attempt": 1,
+      "notes": "why this attempt was kept or rejected"
+    }
+  },
+  "constraints": {
+    "max_characters_per_panel": 3,
+    "one_moment_per_panel": true,
+    "style": "black and white, screentones, no color"
+  }
+}

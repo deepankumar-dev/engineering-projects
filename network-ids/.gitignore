@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# Full generated training dataset is large and 100% reproducible via
+# `python train.py` (fixed random seed) -- not committed to keep the repo
+# small. The small held-out data/sample_flows.csv used for the replay demo
+# IS committed.
+data/flows_dataset.csv

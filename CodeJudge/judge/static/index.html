@@ -1,0 +1,122 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>CodeJudge</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.4rem; }
+  select, textarea, button { font-family: inherit; font-size: 0.95rem; }
+  textarea { width: 100%; height: 260px; font-family: ui-monospace, Consolas, monospace; box-sizing: border-box; padding: 0.5rem; }
+  #description { opacity: 0.75; margin: 0.5rem 0 1rem; }
+  button { padding: 0.5rem 1.2rem; cursor: pointer; margin-top: 0.75rem; }
+  table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+  th, td { border: 1px solid #8884; padding: 0.4rem 0.6rem; text-align: left; font-size: 0.9rem; }
+  .PASS { color: #1a7f37; font-weight: 600; }
+  .WRONG_ANSWER, .RUNTIME_ERROR, .TIME_LIMIT_EXCEEDED, .MEMORY_LIMIT_EXCEEDED, .COMPILE_ERROR { color: #c0392b; font-weight: 600; }
+  #summary { margin-top: 1rem; font-weight: 600; }
+  #history { margin-top: 2rem; font-size: 0.85rem; opacity: 0.85; }
+</style>
+</head>
+<body>
+<h1>CodeJudge</h1>
+
+<label for="problem">Problem</label><br>
+<select id="problem"></select>
+<label for="language" style="margin-left:1rem;">Language</label>
+<select id="language"></select>
+<p id="description"></p>
+
+<textarea id="code" spellcheck="false"></textarea><br>
+<button id="submitBtn">Submit</button>
+<span id="status"></span>
+
+<div id="summary"></div>
+<table id="resultsTable" hidden>
+  <thead><tr><th>#</th><th>Verdict</th><th>Time (s)</th><th>Expected</th><th>Actual</th></tr></thead>
+  <tbody></tbody>
+</table>
+
+<div id="history"></div>
+
+<script>
+const problemSelect = document.getElementById('problem');
+const languageSelect = document.getElementById('language');
+const description = document.getElementById('description');
+const codeBox = document.getElementById('code');
+const status = document.getElementById('status');
+const summary = document.getElementById('summary');
+const table = document.getElementById('resultsTable');
+const tbody = table.querySelector('tbody');
+const historyDiv = document.getElementById('history');
+
+let problems = [];
+
+async function loadProblems() {
+  const res = await fetch('/problems');
+  problems = await res.json();
+  problemSelect.innerHTML = problems.map(p => `<option value="${p.id}">${p.title}</option>`).join('');
+  onProblemChange();
+}
+
+async function loadLanguages() {
+  const res = await fetch('/languages');
+  const languages = await res.json();
+  languageSelect.innerHTML = languages.map(l => `<option value="${l.id}">${l.label}</option>`).join('');
+}
+
+function onProblemChange() {
+  const p = problems.find(p => p.id === problemSelect.value);
+  description.textContent = p ? p.description : '';
+  loadHistory();
+}
+
+async function loadHistory() {
+  const res = await fetch(`/submissions?problem_id=${encodeURIComponent(problemSelect.value)}`);
+  const items = await res.json();
+  if (items.length === 0) { historyDiv.textContent = ''; return; }
+  historyDiv.innerHTML = '<strong>Recent submissions</strong><br>' + items.map(i =>
+    `${i.created_at.slice(0,19)} — ${i.overall} (${i.passed}/${i.total})`
+  ).join('<br>');
+}
+
+async function submitCode() {
+  status.textContent = ' judging…';
+  table.hidden = true;
+  summary.textContent = '';
+  const res = await fetch('/submit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ problem_id: problemSelect.value, code: codeBox.value, language: languageSelect.value }),
+  });
+  const report = await res.json();
+  status.textContent = '';
+  if (!res.ok) {
+    summary.textContent = 'Error: ' + (report.detail || res.statusText);
+    return;
+  }
+  summary.textContent = `${report.overall} — ${report.passed}/${report.total} test cases passed`;
+  tbody.innerHTML = report.results.map(r => `
+    <tr>
+      <td>${r.test_case}</td>
+      <td class="${r.verdict}">${r.verdict}</td>
+      <td>${r.elapsed_seconds}</td>
+      <td><code>${escapeHtml(r.expected)}</code></td>
+      <td><code>${escapeHtml(r.actual)}</code></td>
+    </tr>`).join('');
+  table.hidden = false;
+  loadHistory();
+}
+
+function escapeHtml(s) {
+  return (s ?? '').replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+}
+
+problemSelect.addEventListener('change', onProblemChange);
+document.getElementById('submitBtn').addEventListener('click', submitCode);
+loadProblems();
+loadLanguages();
+</script>
+</body>
+</html>

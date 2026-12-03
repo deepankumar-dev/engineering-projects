@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Local Browser Agent</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --border: #dcdad2;
+    --text: #1f1e1b;
+    --muted: #6c6a61;
+    --accent: #2f6355;
+    --accent-ink: #ffffff;
+    --bad: #a13d34;
+    --bad-soft: #f6e6e3;
+    --ok-soft: #e5efe9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #17181a; --surface: #202224; --border: #34373a;
+      --text: #ecebe6; --muted: #9a9891; --accent: #6fbfa2; --accent-ink: #10201a;
+      --bad: #e08379; --bad-soft: #3a2320; --ok-soft: #1f322b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 13px/1.45 -apple-system, "Segoe UI", Inter, sans-serif;
+    padding: 14px;
+  }
+  h1 { font-size: 14px; margin: 0 0 2px; }
+  .tab-line { color: var(--muted); font-size: 11.5px; margin-bottom: 12px; word-break: break-all; }
+  label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 10px 0 4px; }
+  textarea, input {
+    width: 100%; font: inherit; padding: 8px 9px;
+    border: 1px solid var(--border); border-radius: 6px;
+    background: var(--surface); color: var(--text); resize: vertical;
+  }
+  textarea { min-height: 64px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row input { flex: 1; }
+  button {
+    margin-top: 12px; width: 100%; padding: 9px; font: inherit; font-weight: 600;
+    border-radius: 7px; border: 1px solid var(--accent); background: var(--accent);
+    color: var(--accent-ink); cursor: pointer;
+  }
+  button:disabled { opacity: 0.55; cursor: not-allowed; }
+  #log {
+    margin-top: 14px; border-top: 1px solid var(--border); padding-top: 10px;
+    max-height: 320px; overflow-y: auto;
+  }
+  .entry { padding: 7px 0; border-bottom: 1px solid var(--border); }
+  .entry:last-child { border-bottom: none; }
+  .entry .step { font-family: ui-monospace, monospace; font-size: 11px; color: var(--muted); }
+  .entry .action { font-weight: 600; margin: 2px 0; }
+  .entry .detail { font-size: 11.5px; color: var(--muted); }
+  .entry.error { background: var(--bad-soft); border-radius: 6px; padding: 8px; }
+  .entry.error .action { color: var(--bad); }
+  .entry.done { background: var(--ok-soft); border-radius: 6px; padding: 8px; }
+  .hint { font-size: 11px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+</style>
+</head>
+<body>
+  <h1>Local Browser Agent</h1>
+  <div class="tab-line" id="tab-line">Loading tab info…</div>
+
+  <label for="goal">What should it do on this page?</label>
+  <textarea id="goal" placeholder="e.g. Search for &quot;wireless mouse&quot; and open the first result"></textarea>
+
+  <label for="model">Ollama model</label>
+  <div class="row">
+    <input id="model" type="text" value="qwen2.5:3b">
+  </div>
+
+  <button id="run-btn" type="button">Run</button>
+
+  <div id="log"></div>
+
+  <div class="hint">Runs entirely against <code>localhost:11434</code> — make sure <code>ollama serve</code> is running and the model is pulled (<code>ollama pull qwen2.5:3b</code>). Nothing leaves your machine.</div>
+
+  <script src="panel.js"></script>
+</body>
+</html>

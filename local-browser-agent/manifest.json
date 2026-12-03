@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Local Browser Agent",
+  "version": "0.1.0",
+  "description": "Tell a locally hosted LLM (via Ollama) what to do, and it clicks, types, and navigates the current page for you — fully offline, no API keys.",
+  "permissions": ["scripting", "tabs"],
+  "host_permissions": ["<all_urls>", "http://localhost:11434/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Local Browser Agent"
+  }
+}

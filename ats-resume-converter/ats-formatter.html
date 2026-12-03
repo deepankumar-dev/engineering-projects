@@ -1,0 +1,684 @@
+<title>Parse-Ready Resume</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js" onerror="window.__mammothFailed = true"></script>
+<style>
+  :root {
+    --bg: #f6f5f1;
+    --surface: #ffffff;
+    --surface-2: #fbfaf7;
+    --border: #dedcd3;
+    --text: #201f1c;
+    --text-muted: #6d6a61;
+    --accent: #2f6355;
+    --accent-ink: #ffffff;
+    --accent-soft: #e5efe9;
+    --good: #2f6355;
+    --good-soft: #e5efe9;
+    --warn: #96631a;
+    --warn-soft: #f5ecd9;
+    --bad: #a13d34;
+    --bad-soft: #f6e6e3;
+    --mono-accent: #2f6355;
+    --shadow: 0 1px 2px rgba(30,28,23,0.05), 0 8px 24px -12px rgba(30,28,23,0.18);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #17181a;
+      --surface: #202224;
+      --surface-2: #1c1e20;
+      --border: #34373a;
+      --text: #ecebe6;
+      --text-muted: #9a9891;
+      --accent: #6fbfa2;
+      --accent-ink: #10201a;
+      --accent-soft: #223530;
+      --good: #6fbfa2;
+      --good-soft: #1f322b;
+      --warn: #e0b354;
+      --warn-soft: #33291a;
+      --bad: #e08379;
+      --bad-soft: #3a2320;
+      --mono-accent: #6fbfa2;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #17181a;
+    --surface: #202224;
+    --surface-2: #1c1e20;
+    --border: #34373a;
+    --text: #ecebe6;
+    --text-muted: #9a9891;
+    --accent: #6fbfa2;
+    --accent-ink: #10201a;
+    --accent-soft: #223530;
+    --good: #6fbfa2;
+    --good-soft: #1f322b;
+    --warn: #e0b354;
+    --warn-soft: #33291a;
+    --bad: #e08379;
+    --bad-soft: #3a2320;
+    --mono-accent: #6fbfa2;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding: 28px 20px 60px;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+
+  header.top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px 20px;
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-family: "Fraunces", Georgia, serif;
+    font-optical-sizing: auto;
+    font-weight: 600;
+    font-size: clamp(26px, 4vw, 34px);
+    letter-spacing: -0.01em;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .eyebrow {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  p.lede {
+    color: var(--text-muted);
+    max-width: 62ch;
+    line-height: 1.55;
+    margin: 4px 0 26px;
+    font-size: 15px;
+  }
+
+  .panels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .panels { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .card-head {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--surface-2);
+  }
+  .card-head h2 {
+    font-family: "Inter", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  textarea#input {
+    width: 100%;
+    min-height: 420px;
+    resize: vertical;
+    border: none;
+    outline: none;
+    padding: 16px;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--text);
+    background: var(--surface);
+  }
+  textarea#input::placeholder { color: var(--text-muted); opacity: 0.75; }
+
+  .upload-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  input[type="file"] { display: none; }
+
+  #output {
+    padding: 22px 26px;
+    min-height: 420px;
+    max-height: 640px;
+    overflow-y: auto;
+    font-size: 13.5px;
+    line-height: 1.6;
+    outline: none;
+  }
+  #output[contenteditable="true"]:focus {
+    box-shadow: inset 0 0 0 2px var(--accent-soft);
+  }
+  .edit-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    padding: 8px 16px 0;
+  }
+  #output .r-name { font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: 20px; margin: 0 0 4px; }
+  #output .r-contact { color: var(--text-muted); font-size: 12.5px; margin-bottom: 14px; }
+  #output .r-section {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    color: var(--accent);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 4px;
+    margin: 20px 0 8px;
+  }
+  #output .r-section:first-of-type { margin-top: 4px; }
+  #output .r-line { margin: 3px 0; }
+  #output .r-title { font-weight: 600; margin: 10px 0 2px; }
+  #output .r-bullet { padding-left: 16px; position: relative; margin: 3px 0; }
+  #output .r-bullet::before { content: "-"; position: absolute; left: 0; color: var(--text-muted); }
+  #output .empty-state { color: var(--text-muted); font-size: 13.5px; padding: 8px 2px; }
+
+  .checklist {
+    margin-top: 18px;
+  }
+  .checklist .card-head { justify-content: flex-start; gap: 8px; }
+  .score {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-weight: 600;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  ul.checks { list-style: none; margin: 0; padding: 6px 16px 14px; }
+  ul.checks li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  ul.checks li:last-child { border-bottom: none; }
+  .badge {
+    flex: none;
+    width: 20px; height: 20px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 1px;
+  }
+  .badge.ok { background: var(--good-soft); color: var(--good); }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+  .badge.bad { background: var(--bad-soft); color: var(--bad); }
+  .check-text b { font-weight: 600; }
+  .check-detail { color: var(--text-muted); font-size: 12px; margin-top: 2px; }
+
+  .foot-note {
+    margin-top: 22px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+    line-height: 1.6;
+  }
+  .foot-note code {
+    font-family: "IBM Plex Mono", monospace;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 11.5px;
+  }
+  .toast {
+    position: fixed;
+    bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(12px);
+    background: var(--text);
+    color: var(--bg);
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 10;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media print {
+    body * { visibility: hidden; }
+    #output, #output * { visibility: visible; }
+    #output {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      max-height: none;
+      overflow: visible;
+      padding: 0;
+      box-shadow: none;
+    }
+    @page { margin: 0.6in; }
+  }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">Applicant Tracking System</span>
+  </header>
+  <h1>Parse-Ready Resume</h1>
+  <p class="lede">Paste your resume text (or upload a .docx) on the left. It gets rebuilt on the right into the plain, single-column format an ATS parser reads cleanly — standard section headers, plain bullets, no tables or tab-stops — plus a scan of common parsing snags.</p>
+
+  <div class="panels">
+    <div class="card">
+      <div class="card-head">
+        <h2>Your resume</h2>
+        <div class="upload-row">
+          <label class="btn" for="file-input">Upload .docx</label>
+          <input type="file" id="file-input" accept=".docx">
+          <button class="btn" id="sample-btn" type="button">Load example</button>
+          <button class="btn primary" id="reformat-btn" type="button">Reformat →</button>
+        </div>
+      </div>
+      <textarea id="input" placeholder="Paste your resume text here — or upload a .docx file above.
+
+Example shape:
+Jane Doe
+City, Country | email@example.com | +1 555 0100
+
+SUMMARY
+One or two sentences on your background and target role.
+
+EXPERIENCE
+Job Title — Company    Jan 2023 - Present
+- What you did and the result
+- Another accomplishment
+
+SKILLS
+Languages: Python, SQL
+..."></textarea>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>ATS-friendly version</h2>
+        <div class="upload-row">
+          <button class="btn" id="copy-btn" type="button" disabled>Copy text</button>
+          <button class="btn primary" id="pdf-btn" type="button" disabled>Download PDF</button>
+        </div>
+      </div>
+      <div id="output"><div class="empty-state">Paste or upload a resume to see the reformatted version here.</div></div>
+      <div class="edit-hint" id="edit-hint" hidden>Click into the text above to correct typos or wording directly — it stays editable until you click Reformat again. "Download PDF" opens your browser's print dialog; choose "Save as PDF" as the destination (this keeps the text real and selectable, not a scanned image).</div>
+    </div>
+  </div>
+
+  <div class="card checklist">
+    <div class="card-head">
+      <h2>Parsing check</h2>
+      <span class="score" id="score-badge">— / 0</span>
+    </div>
+    <ul class="checks" id="checks-list">
+      <li class="check-text">Nothing scanned yet.</li>
+    </ul>
+  </div>
+
+  <p class="foot-note">
+    This reformats structure and characters only — it does not rewrite your wording. For a full-fidelity .docx conversion of an existing file (preserving native bullet lists), the companion script in this folder does the same pass locally: <code>python converter.py "your_resume.docx"</code>.
+  </p>
+</div>
+
+<div class="toast" id="toast">Copied to clipboard</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var SECTION_ALIASES = {
+    SUMMARY: ["SUMMARY", "OBJECTIVE", "PROFILE", "ABOUT"],
+    EDUCATION: ["EDUCATION", "ACADEMIC BACKGROUND"],
+    EXPERIENCE: ["WORK EXPERIENCE", "EXPERIENCE", "EMPLOYMENT HISTORY", "PROFESSIONAL EXPERIENCE"],
+    SKILLS: ["TECHNICAL SKILLS", "SKILLS", "CORE COMPETENCIES"],
+    PROJECTS: ["PROJECTS", "PERSONAL PROJECTS", "KEY PROJECTS"],
+    CERTIFICATIONS: ["CERTIFICATIONS", "CERTIFICATES", "LICENSES"],
+    LEADERSHIP: ["LEADERSHIP & ACTIVITIES", "LEADERSHIP AND ACTIVITIES", "LEADERSHIP", "ACTIVITIES", "EXTRACURRICULAR", "VOLUNTEER EXPERIENCE"],
+    AWARDS: ["AWARDS", "HONORS", "ACHIEVEMENTS"]
+  };
+  var SECTION_ORDER = ["SUMMARY", "EDUCATION", "EXPERIENCE", "SKILLS", "PROJECTS", "CERTIFICATIONS", "AWARDS", "LEADERSHIP"];
+
+  var CHAR_MAP = {
+    "→": "->", "–": "-", "—": "-",
+    "‘": "'", "’": "'", "“": '"', "”": '"',
+    "•": "-", " ": " "
+  };
+
+  function cleanText(t) {
+    Object.keys(CHAR_MAP).forEach(function (bad) { t = t.split(bad).join(CHAR_MAP[bad]); });
+    return t.replace(/[ \t]+/g, function (m) { return m.length > 1 ? " | " : m; }).trim();
+  }
+
+  function findSection(line) {
+    var upper = line.trim().toUpperCase().replace(/:$/, "");
+    for (var key in SECTION_ALIASES) {
+      if (SECTION_ALIASES[key].indexOf(upper) !== -1) return key;
+    }
+    return null;
+  }
+
+  function isBulletLine(line) {
+    return /^\s*[-••*▪◦]\s+/.test(line);
+  }
+  function stripBullet(line) {
+    return line.replace(/^\s*[-••*▪◦]\s+/, "").trim();
+  }
+
+  function parseResume(rawText) {
+    var rawLines = rawText.split("\n").map(function (l) { return l.replace(/\r$/, ""); }).filter(function (l) { return l.trim().length; });
+    var header = [];
+    var sections = {};
+    Object.keys(SECTION_ALIASES).forEach(function (k) { sections[k] = []; });
+    var current = null;
+
+    rawLines.forEach(function (line) {
+      var clean = cleanText(line);
+      var sec = findSection(clean);
+      if (sec) { current = sec; return; }
+      if (current === null) header.push(clean);
+      else sections[current].push(clean);
+    });
+
+    return { header: header, sections: sections, rawLines: rawLines };
+  }
+
+  function renderOutput(parsed) {
+    var out = document.getElementById("output");
+    var editHint = document.getElementById("edit-hint");
+    out.innerHTML = "";
+
+    if (!parsed.header.length && !SECTION_ORDER.some(function (s) { return parsed.sections[s].length; })) {
+      out.innerHTML = '<div class="empty-state">Paste or upload a resume to see the reformatted version here.</div>';
+      out.removeAttribute("contenteditable");
+      editHint.hidden = true;
+      return;
+    }
+
+    out.setAttribute("contenteditable", "true");
+    out.setAttribute("spellcheck", "true");
+    editHint.hidden = false;
+
+    if (parsed.header.length) {
+      var name = document.createElement("div");
+      name.className = "r-name";
+      name.textContent = parsed.header[0];
+      out.appendChild(name);
+      if (parsed.header.length > 1) {
+        var contact = document.createElement("div");
+        contact.className = "r-contact";
+        contact.textContent = parsed.header.slice(1).join("  |  ");
+        out.appendChild(contact);
+      }
+    }
+
+    SECTION_ORDER.forEach(function (sec) {
+      var lines = parsed.sections[sec];
+      if (!lines.length) return;
+      var h = document.createElement("div");
+      h.className = "r-section";
+      h.textContent = sec;
+      out.appendChild(h);
+
+      lines.forEach(function (line) {
+        var el = document.createElement("div");
+        if (isBulletLine(line)) {
+          el.className = "r-bullet";
+          el.textContent = stripBullet(line);
+        } else {
+          el.className = "r-line";
+          el.textContent = line;
+        }
+        out.appendChild(el);
+      });
+    });
+  }
+
+  function buildPlainTextFromDOM() {
+    var out = document.getElementById("output");
+    var lines = [];
+    Array.prototype.forEach.call(out.children, function (el) {
+      var text = el.textContent.replace(/\s+/g, " ").trim();
+      if (!text) return;
+      if (el.classList.contains("r-section")) {
+        lines.push("");
+        lines.push(text);
+      } else if (el.classList.contains("r-bullet")) {
+        lines.push("- " + text);
+      } else {
+        lines.push(text);
+      }
+    });
+    return lines.join("\n").trim();
+  }
+
+  function runChecks(rawText, parsed) {
+    var checks = [];
+    var lines = rawText.split("\n").filter(function (l) { return l.trim().length; });
+
+    // 1. Section headers found
+    var found = SECTION_ORDER.filter(function (s) { return parsed.sections[s].length; });
+    checks.push({
+      status: found.length >= 3 ? "ok" : (found.length >= 1 ? "warn" : "bad"),
+      text: found.length + " standard section" + (found.length === 1 ? "" : "s") + " detected",
+      detail: found.length ? found.join(", ") : "Use conventional headers like EXPERIENCE, EDUCATION, SKILLS so parsers can bucket content correctly."
+    });
+
+    // 2. Contact info near top
+    checks.push({
+      status: parsed.header.length >= 2 ? "ok" : "warn",
+      text: parsed.header.length >= 2 ? "Contact details found before the first section" : "Contact details unclear",
+      detail: "Keep name and contact info as plain lines at the very top — never inside a header/footer or text box, which many parsers skip."
+    });
+
+    // 3. Tab stops / multi-space alignment (often = columns in the original doc)
+    var tabbyLines = lines.filter(function (l) { return /\t| {3,}/.test(l); }).length;
+    checks.push({
+      status: tabbyLines === 0 ? "ok" : (tabbyLines <= 2 ? "warn" : "bad"),
+      text: tabbyLines === 0 ? "No tab-stops or multi-column spacing found" : tabbyLines + " line(s) use tabs or wide spacing",
+      detail: "Right-aligned dates via tabs, or a two-column layout, can scramble reading order in some ATS parsers. This tool converts them to a single ' | ' separator."
+    });
+
+    // 4. Unusual glyphs (icons, arrows, smart quotes, bullet variants)
+    var badChars = rawText.match(/[→★✓✔●❤\u{1F300}-\u{1FAFF}]/gu) || [];
+    checks.push({
+      status: badChars.length === 0 ? "ok" : "warn",
+      text: badChars.length === 0 ? "No icons or decorative glyphs found" : badChars.length + " icon/decorative glyph(s) found",
+      detail: "Symbols like arrows, stars, checkmarks, or emoji can render as '?' or blank in a parser. This tool strips or converts the common ones."
+    });
+
+    // 5. Bullet consistency
+    var bulletCount = lines.filter(isBulletLine).length;
+    checks.push({
+      status: bulletCount > 0 ? "ok" : "warn",
+      text: bulletCount > 0 ? bulletCount + " bullet line(s) using a plain marker" : "No plain-text bullets detected",
+      detail: "If your original file uses Word's native bulleted-list styling (no visible -, •, or * character), paste with bullets included, or convert the .docx with the included Python script to preserve them exactly."
+    });
+
+    // 6. Length sanity
+    var wordCount = rawText.trim().split(/\s+/).filter(Boolean).length;
+    checks.push({
+      status: wordCount >= 150 && wordCount <= 1100 ? "ok" : "warn",
+      text: wordCount + " words",
+      detail: wordCount < 150 ? "This looks short for a full resume — make sure everything pasted correctly." : (wordCount > 1100 ? "This is on the long side (2+ pages); ATS has no page limit, but recruiters skim." : "Reasonable length for a one-to-two page resume.")
+    });
+
+    return checks;
+  }
+
+  function renderChecks(checks) {
+    var list = document.getElementById("checks-list");
+    var scoreBadge = document.getElementById("score-badge");
+    list.innerHTML = "";
+
+    var okCount = checks.filter(function (c) { return c.status === "ok"; }).length;
+    scoreBadge.textContent = okCount + " / " + checks.length + " clean";
+
+    checks.forEach(function (c) {
+      var li = document.createElement("li");
+      var badge = document.createElement("span");
+      badge.className = "badge " + c.status;
+      badge.textContent = c.status === "ok" ? "✓" : (c.status === "warn" ? "!" : "✕");
+      var textWrap = document.createElement("div");
+      textWrap.className = "check-text";
+      var main = document.createElement("div");
+      main.innerHTML = "<b>" + c.text + "</b>";
+      var detail = document.createElement("div");
+      detail.className = "check-detail";
+      detail.textContent = c.detail;
+      textWrap.appendChild(main);
+      textWrap.appendChild(detail);
+      li.appendChild(badge);
+      li.appendChild(textWrap);
+      list.appendChild(li);
+    });
+  }
+
+  function flashToast(msg) {
+    var toast = document.getElementById("toast");
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(function () { toast.classList.remove("show"); }, 1600);
+  }
+
+  function process() {
+    var raw = document.getElementById("input").value;
+    var copyBtn = document.getElementById("copy-btn");
+    var pdfBtn = document.getElementById("pdf-btn");
+    if (!raw.trim()) {
+      renderOutput({ header: [], sections: Object.fromEntries(SECTION_ORDER.map(function(s){return [s,[]];})) });
+      document.getElementById("checks-list").innerHTML = '<li class="check-text">Nothing scanned yet.</li>';
+      document.getElementById("score-badge").textContent = "— / 0";
+      copyBtn.disabled = true;
+      pdfBtn.disabled = true;
+      return;
+    }
+    var parsed = parseResume(raw);
+    renderOutput(parsed);
+    renderChecks(runChecks(raw, parsed));
+    copyBtn.disabled = false;
+    pdfBtn.disabled = false;
+  }
+
+  document.getElementById("reformat-btn").addEventListener("click", process);
+
+  document.getElementById("copy-btn").addEventListener("click", function () {
+    var text = buildPlainTextFromDOM();
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        flashToast("Copied to clipboard");
+      }).catch(function () { flashToast("Copy failed — select the text manually"); });
+    } else {
+      flashToast("Copy failed — select the text manually");
+    }
+  });
+
+  document.getElementById("pdf-btn").addEventListener("click", function () {
+    window.print();
+  });
+
+  document.getElementById("sample-btn").addEventListener("click", function () {
+    var sample = [
+      "Jane Doe",
+      "Austin, TX | jane.doe@email.com | +1 512 555 0148",
+      "linkedin.com/in/janedoe | github.com/janedoe",
+      "",
+      "SUMMARY",
+      "Data analyst with 3 years of experience building reporting pipelines and dashboards in SQL and Python, seeking a data integration role.",
+      "",
+      "EXPERIENCE",
+      "Data Analyst — Northwind Retail    Jun 2022 - Present",
+      "- Built ETL pipelines in Python moving 2M+ daily transactions into a Postgres warehouse",
+      "- Reduced report generation time from 4 hours to 20 minutes by rewriting SQL views",
+      "- Partnered with finance to reconcile mismatched vendor invoices, cutting exceptions 35%",
+      "",
+      "SKILLS",
+      "Languages: Python, SQL, R",
+      "Tools: PostgreSQL, dbt, Airflow, Tableau",
+      "",
+      "EDUCATION",
+      "B.S. Statistics — University of Texas at Austin, 2022"
+    ].join("\n");
+    document.getElementById("input").value = sample;
+    process();
+  });
+
+  document.getElementById("file-input").addEventListener("change", function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (window.__mammothFailed || typeof window.mammoth === "undefined") {
+      alert("The .docx reader didn't load. Paste the resume text directly instead, or run the included converter.py script on the file.");
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function (evt) {
+      window.mammoth.extractRawText({ arrayBuffer: evt.target.result })
+        .then(function (result) {
+          document.getElementById("input").value = result.value;
+          process();
+        })
+        .catch(function () {
+          alert("Couldn't read that .docx file. Try pasting the text directly instead.");
+        });
+    };
+    reader.readAsArrayBuffer(file);
+  });
+
+  process();
+})();
+</script>

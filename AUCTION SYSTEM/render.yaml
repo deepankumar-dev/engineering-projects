@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: auction-system
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: DB_HOST
+        fromDatabase:
+          name: auction-db
+          property: host
+      - key: DB_USER
+        fromDatabase:
+          name: auction-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: auction-db
+          property: password
+      - key: DB_NAME
+        fromDatabase:
+          name: auction-db
+          property: database
+      - key: DB_PORT
+        fromDatabase:
+          name: auction-db
+          property: port
+
+databases:
+  - name: auction-db
+    plan: free
+    databaseName: auction_system
+    user: auction_user

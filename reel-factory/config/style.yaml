@@ -1,0 +1,16 @@
+# Look of the finished video. No secrets here.
+
+# Appended to every scene's image prompt. RULES: all lowercase (the writer's prompts are lowercase and the
+# verify rule treats any capital letter as a name), no names/brands/characters/artists, no "text".
+image_style_suffix: "flat vector illustration, simple shapes, bold colors, soft lighting, no text, no letters"
+
+brand:
+  background_top: "#14213d"      # vertical gradient behind the framed picture
+  background_bottom: "#0b1220"
+  accent: "#fca311"              # window border, hook text, scene titles
+  text: "#ffffff"                # spoken-caption text
+  outline: "#000000"             # caption outline (readability on any background)
+  window_radius: 40              # corner radius of the picture window, px at 1080x1920
+  # Placeholder: DejaVu Sans Bold (permissive license, text in assets/fonts/LICENSE_DEJAVU.txt).
+  # Swap for an OFL Noto Sans file when you want Tamil/Hindi coverage; DejaVu lacks those scripts.
+  font_file: assets/fonts/DejaVuSans-Bold.ttf

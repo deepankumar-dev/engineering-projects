@@ -1,0 +1,5 @@
+pytest>=7.0
+# optional, only needed for receipt OCR:
+# pytesseract
+# Pillow
+flask>=3.0

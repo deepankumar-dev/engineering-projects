@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Distributed Rate Limiter — Live Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #171a21;
+    --border: #262b36;
+    --text: #e6e8ec;
+    --muted: #8a90a2;
+    --green: #3ddc84;
+    --red: #ff5c5c;
+    --accent: #5b8cff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 24px;
+  }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-left: 8px;
+  }
+  .badge.real { background: rgba(61,220,132,.15); color: var(--green); }
+  .badge.fake { background: rgba(255,180,60,.15); color: #ffb43c; }
+  .grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .panel h2 { font-size: 14px; margin: 0 0 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 500; font-size: 11px; text-transform: uppercase; }
+  .bar-wrap { background: #21252f; border-radius: 4px; overflow: hidden; height: 8px; width: 100px; }
+  .bar { height: 100%; background: var(--accent); }
+  .bar.full { background: var(--red); }
+  .events { max-height: 480px; overflow-y: auto; }
+  .event { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+  .event .allow { color: var(--green); font-weight: 600; }
+  .event .deny { color: var(--red); font-weight: 600; }
+  .event .meta { color: var(--muted); }
+  .empty { color: var(--muted); font-size: 13px; padding: 12px 0; }
+  code { background: #1e2230; padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+  <h1>Distributed Rate Limiter — Live Dashboard
+    <span id="backend-badge" class="badge">…</span>
+  </h1>
+  <div class="sub" id="sub">Polling <code>/api/dashboard/stats</code> every second. Fire requests at <code>/api/search</code> (5/10s) or <code>/api/upload</code> (3/20s), or run <code>scripts/burst_test.py</code>.</div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>Current quota per client / route</h2>
+      <table id="keys-table">
+        <thead>
+          <tr><th>Route</th><th>Client</th><th>Used</th><th>Remaining</th><th>Window fill</th></tr>
+        </thead>
+        <tbody id="keys-body"></tbody>
+      </table>
+      <div id="keys-empty" class="empty" style="display:none;">No requests yet — fire some at the demo endpoints.</div>
+    </div>
+
+    <div class="panel">
+      <h2>Recent allow / deny decisions</h2>
+      <div class="events" id="events"></div>
+      <div id="events-empty" class="empty" style="display:none;">No decisions logged yet.</div>
+    </div>
+  </div>
+
+<script>
+async function poll() {
+  try {
+    const res = await fetch('/api/dashboard/stats');
+    const data = await res.json();
+    render(data);
+  } catch (e) {
+    console.error('poll failed', e);
+  } finally {
+    setTimeout(poll, 1000);
+  }
+}
+
+function render(data) {
+  const badge = document.getElementById('backend-badge');
+  badge.textContent = data.backend;
+  badge.className = 'badge ' + (data.using_real_redis ? 'real' : 'fake');
+
+  const keysBody = document.getElementById('keys-body');
+  const keysEmpty = document.getElementById('keys-empty');
+  keysBody.innerHTML = '';
+  if (!data.keys.length) {
+    keysEmpty.style.display = 'block';
+  } else {
+    keysEmpty.style.display = 'none';
+    for (const k of data.keys) {
+      const pct = Math.min(100, Math.round((k.count / k.limit) * 100));
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${k.route}</td>
+        <td>${k.client}</td>
+        <td>${k.count} / ${k.limit}</td>
+        <td>${k.remaining}</td>
+        <td><div class="bar-wrap"><div class="bar ${pct >= 100 ? 'full' : ''}" style="width:${pct}%"></div></div></td>
+      `;
+      keysBody.appendChild(tr);
+    }
+  }
+
+  const eventsDiv = document.getElementById('events');
+  const eventsEmpty = document.getElementById('events-empty');
+  eventsDiv.innerHTML = '';
+  if (!data.recent_events.length) {
+    eventsEmpty.style.display = 'block';
+  } else {
+    eventsEmpty.style.display = 'none';
+    for (const ev of data.recent_events) {
+      const t = new Date(ev.ts * 1000).toLocaleTimeString();
+      const div = document.createElement('div');
+      div.className = 'event';
+      div.innerHTML = `
+        <span>${ev.allowed ? '<span class="allow">ALLOW</span>' : '<span class="deny">DENY</span>'}
+          ${ev.route} <span class="meta">from ${ev.client}</span></span>
+        <span class="meta">${ev.count}/${ev.limit} · ${t}</span>
+      `;
+      eventsDiv.appendChild(div);
+    }
+  }
+}
+
+poll();
+</script>
+</body>
+</html>

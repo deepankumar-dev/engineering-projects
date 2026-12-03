@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+uvicorn.log
+.ipynb_checkpoints/
+
+# Generated data is large and fully reproducible via generate_data.py
+data/*.csv

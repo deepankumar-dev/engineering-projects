@@ -1,0 +1,12 @@
+# No external dependencies.
+#
+# This project uses only the Python standard library:
+#   - ast       (parsing Python source into an Abstract Syntax Tree)
+#   - difflib   (sequence-matching / similarity ratio)
+#   - argparse  (CLI)
+#   - pathlib   (file discovery)
+#   - itertools (pairwise combinations)
+#
+# Zero external dependencies for the core algorithm is a deliberate design
+# choice: it keeps the tool trivially installable and auditable (`pip install`
+# is not even required beyond a standard Python 3.8+ interpreter).

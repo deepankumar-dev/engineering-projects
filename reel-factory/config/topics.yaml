@@ -1,0 +1,29 @@
+# The ONLY source of topics. Edit this file; the pipeline never picks a topic on its own.
+# Each entry must be an https Wikipedia (or other allowed_source_domains) article.
+# An entry is skipped if a denylist term appears (whole word/phrase, case-insensitive) in its title, URL or tags.
+# Tag entries honestly: the denylist cannot read the article, you are the safety check.
+denylist_terms:
+  - death
+  - died
+  - murder
+  - killing
+  - suicide
+  - massacre
+  - genocide
+  - assassination
+  - terrorism
+  - attack
+  - disaster
+  - tragedy
+  - shooting
+  - abuse
+  - war crime
+  - holocaust
+  - living-person
+
+topics:
+  - {title: Kintsugi, url: "https://en.wikipedia.org/wiki/Kintsugi", tags: [craft, japan]}
+  - {title: Great Wall of China, url: "https://en.wikipedia.org/wiki/Great_Wall_of_China", tags: [history]}
+  - {title: Rubik's Cube, url: "https://en.wikipedia.org/wiki/Rubik%27s_Cube", tags: [toys, invention]}
+  - {title: Post-it note, url: "https://en.wikipedia.org/wiki/Post-it_note", tags: [invention]}
+  - {title: Velcro, url: "https://en.wikipedia.org/wiki/Velcro", tags: [invention]}

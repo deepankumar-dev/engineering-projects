@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.pyc
+flags.db
+.pytest_cache/
+*.egg-info/
+.vscode/

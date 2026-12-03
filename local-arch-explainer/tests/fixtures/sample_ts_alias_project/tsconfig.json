@@ -1,0 +1,10 @@
+{
+  // example tsconfig with path aliases
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+      "@utils": ["src/utils/index.ts"],
+    },
+  },
+}

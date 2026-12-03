@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Full-Stack Foundations</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<style>
+  :root{
+    --bg:#f4f5f7; --surface:#ffffff; --surface-2:#eceef2;
+    --text:#1b212c; --text-dim:#5b6472; --border:#d8dce3;
+    --accent:#c8811f; --accent-soft:#fbe8c9; --accent-ink:#1b212c;
+    --accent-2:#2f8f86; --accent-2-soft:#e1f2f0;
+    --success:#2f9e5b; --success-soft:#e1f5e9;
+    --danger:#c94f47; --danger-soft:#fbe6e4;
+    --code-bg:#171c25; --code-text:#e7e9ee; --code-dim:#8891a1;
+    --code-key:#e8a33d; --code-str:#6fc9be; --code-com:#5b6472;
+    --shadow:0 1px 2px rgba(20,24,32,.06), 0 8px 24px -12px rgba(20,24,32,.18);
+    --radius:10px;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0f131a; --surface:#161b24; --surface-2:#1d232f;
+      --text:#e7e9ee; --text-dim:#949fb0; --border:#2a3140;
+      --accent:#e8a33d; --accent-soft:#3a2e17; --accent-ink:#161b24;
+      --accent-2:#5fc2b8; --accent-2-soft:#132523;
+      --success:#4fc27f; --success-soft:#12301f;
+      --danger:#e07872; --danger-soft:#3a1c1a;
+      --code-bg:#0a0d12; --code-text:#e7e9ee; --code-dim:#7c8698;
+      --code-key:#e8a33d; --code-str:#6fc9be; --code-com:#5b6472;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 12px 28px -14px rgba(0,0,0,.55);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0f131a; --surface:#161b24; --surface-2:#1d232f;
+    --text:#e7e9ee; --text-dim:#949fb0; --border:#2a3140;
+    --accent:#e8a33d; --accent-soft:#3a2e17; --accent-ink:#161b24;
+    --accent-2:#5fc2b8; --accent-2-soft:#132523;
+    --success:#4fc27f; --success-soft:#12301f;
+    --danger:#e07872; --danger-soft:#3a1c1a;
+    --code-bg:#0a0d12; --code-text:#e7e9ee; --code-dim:#7c8698;
+    --code-key:#e8a33d; --code-str:#6fc9be; --code-com:#5b6472;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 12px 28px -14px rgba(0,0,0,.55);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:"Manrope",system-ui,-apple-system,sans-serif;
+    line-height:1.55;
+  }
+  h1,h2,h3,.display{ font-family:"Sora",system-ui,sans-serif; text-wrap:balance; letter-spacing:-0.01em; }
+  code, pre, .mono, .lesson-num, .stat-num{ font-family:"JetBrains Mono",ui-monospace,Consolas,monospace; font-variant-numeric:tabular-nums; }
+  a{ color:var(--accent-2); }
+  button{ font-family:inherit; }
+  :focus-visible{ outline:2px solid var(--accent-2); outline-offset:2px; border-radius:4px; }
+  @media (prefers-reduced-motion: reduce){ *{ animation-duration:.001ms !important; transition-duration:.001ms !important; } }
+
+  #app{ min-height:100vh; display:flex; flex-direction:column; }
+
+  /* Top bar */
+  .topbar{
+    position:sticky; top:0; z-index:20;
+    display:flex; align-items:center; gap:16px;
+    padding:12px 20px; background:var(--surface);
+    border-bottom:1px solid var(--border);
+  }
+  .brand{ display:flex; align-items:center; gap:10px; font-family:"Sora"; font-weight:800; font-size:16px; white-space:nowrap; }
+  .brand-mark{ width:28px; height:28px; border-radius:7px; background:linear-gradient(155deg,var(--accent),var(--accent-2)); display:flex; align-items:center; justify-content:center; color:var(--accent-ink); font-size:14px; flex-shrink:0; }
+  .menu-btn{ display:none; background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:7px 10px; cursor:pointer; font-size:14px; }
+  .progress-wrap{ flex:1; display:flex; align-items:center; gap:10px; min-width:0; }
+  .progress-track{ flex:1; height:8px; border-radius:99px; background:var(--surface-2); overflow:hidden; min-width:60px; }
+  .progress-fill{ height:100%; background:linear-gradient(90deg,var(--accent-2),var(--accent)); border-radius:99px; transition:width .4s ease; }
+  .progress-label{ font-size:12px; color:var(--text-dim); white-space:nowrap; }
+  .stat-pill{ display:flex; align-items:center; gap:6px; background:var(--accent-soft); color:var(--accent); border-radius:99px; padding:5px 12px; font-size:13px; font-weight:700; white-space:nowrap; }
+
+  /* Shell */
+  .shell{ flex:1; display:grid; grid-template-columns:280px 1fr; min-height:0; }
+  .sidebar{
+    border-right:1px solid var(--border); background:var(--surface);
+    overflow-y:auto; padding:16px 10px 40px;
+  }
+  .module{ margin-bottom:4px; }
+  .module-head{
+    display:flex; align-items:center; gap:10px; width:100%;
+    padding:10px 10px; border:none; background:none; cursor:pointer;
+    color:var(--text); border-radius:8px; text-align:left;
+  }
+  .module-head:hover{ background:var(--surface-2); }
+  .module-idx{ font-size:11px; color:var(--text-dim); width:18px; flex-shrink:0; }
+  .module-title{ flex:1; font-weight:700; font-size:13.5px; }
+  .module-count{ font-size:11px; color:var(--text-dim); }
+  .module-chev{ font-size:10px; color:var(--text-dim); transition:transform .15s; }
+  .module.open .module-chev{ transform:rotate(90deg); }
+  .lesson-list{ display:none; padding-left:6px; border-left:2px solid var(--border); margin:2px 0 10px 24px; }
+  .module.open .lesson-list{ display:block; }
+  .lesson-item{
+    display:flex; align-items:center; gap:9px; width:100%;
+    padding:8px 10px; border:none; background:none; cursor:pointer;
+    color:var(--text-dim); border-radius:7px; text-align:left; font-size:13px;
+  }
+  .lesson-item:hover{ background:var(--surface-2); color:var(--text); }
+  .lesson-item.active{ background:var(--accent-soft); color:var(--accent-ink); font-weight:600; }
+  @media (prefers-color-scheme:dark){ .lesson-item.active{ color:var(--text); } }
+  :root[data-theme="dark"] .lesson-item.active{ color:var(--text); }
+  .lesson-dot{ width:16px; height:16px; border-radius:50%; border:2px solid var(--border); flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:9px; }
+  .lesson-dot.done{ background:var(--success); border-color:var(--success); color:#fff; }
+
+  /* Main */
+  .main{ overflow-y:auto; padding:32px 40px 100px; }
+  .crumbs{ font-size:12px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; }
+  .lesson-title{ font-size:28px; font-weight:800; margin:0 0 18px; max-width:38ch; }
+  .lesson-body{ max-width:66ch; }
+  .lesson-body p{ margin:0 0 14px; color:var(--text); }
+  .lesson-body ul, .lesson-body ol{ margin:0 0 14px; padding-left:22px; }
+  .lesson-body li{ margin-bottom:6px; }
+  .lesson-body strong{ color:var(--text); }
+  .callout{ background:var(--accent-2-soft); border-left:3px solid var(--accent-2); border-radius:8px; padding:12px 14px; margin:0 0 16px; font-size:14px; max-width:60ch; }
+  .code-block{ background:var(--code-bg); color:var(--code-text); border-radius:var(--radius); padding:16px 18px; font-size:13px; overflow-x:auto; margin:0 0 18px; max-width:66ch; white-space:pre; }
+  .code-block .kw{ color:var(--code-key); } .code-block .str{ color:var(--code-str); } .code-block .com{ color:var(--code-dim); font-style:italic; }
+
+  .block{ max-width:66ch; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px 22px; margin:22px 0; box-shadow:var(--shadow); }
+  .block-label{ font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--accent); margin-bottom:10px; display:flex; align-items:center; gap:7px; }
+  .block-task{ font-size:14.5px; margin-bottom:12px; }
+
+  .editor{ background:var(--code-bg); border-radius:8px; overflow:hidden; }
+  .editor textarea{
+    width:100%; min-height:120px; background:transparent; color:var(--code-text);
+    border:none; resize:vertical; padding:14px 16px; font-size:13px; line-height:1.6;
+    font-family:"JetBrains Mono",monospace;
+  }
+  .editor textarea:focus{ outline:none; }
+  .run-row{ display:flex; align-items:center; gap:10px; margin-top:12px; flex-wrap:wrap; }
+  .btn{ border:none; border-radius:8px; padding:9px 16px; font-weight:700; font-size:13px; cursor:pointer; }
+  .btn-primary{ background:var(--accent); color:var(--accent-ink); }
+  .btn-primary:hover{ filter:brightness(1.05); }
+  .btn-ghost{ background:var(--surface-2); color:var(--text); }
+  .btn-ghost:hover{ background:var(--border); }
+  .run-output{ margin-top:12px; border-radius:8px; padding:12px 14px; font-size:13px; font-family:"JetBrains Mono",monospace; white-space:pre-wrap; }
+  .run-output.pending{ background:var(--surface-2); color:var(--text-dim); }
+  .run-output.pass{ background:var(--success-soft); color:var(--success); }
+  .run-output.fail{ background:var(--danger-soft); color:var(--danger); }
+  .hint{ font-size:12.5px; color:var(--text-dim); margin-top:8px; }
+
+  .preview-frame{ width:100%; height:180px; border:1px solid var(--border); border-radius:8px; background:#fff; }
+
+  .quiz-opt{ display:block; width:100%; text-align:left; padding:11px 14px; margin-bottom:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:8px; cursor:pointer; font-size:14px; }
+  .quiz-opt:hover{ border-color:var(--accent-2); }
+  .quiz-opt.correct{ background:var(--success-soft); border-color:var(--success); color:var(--success); font-weight:700; }
+  .quiz-opt.incorrect{ background:var(--danger-soft); border-color:var(--danger); color:var(--danger); }
+  .quiz-explain{ margin-top:10px; font-size:13.5px; padding:11px 14px; background:var(--surface-2); border-radius:8px; }
+
+  .lesson-nav{ display:flex; justify-content:space-between; gap:12px; margin-top:30px; max-width:66ch; }
+  .checklist{ max-width:66ch; margin:0 0 18px; }
+  .check-row{ display:flex; align-items:flex-start; gap:10px; padding:9px 0; border-bottom:1px solid var(--border); font-size:14px; }
+  .check-row input{ margin-top:3px; }
+
+  .empty-state{ display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:80px 20px; color:var(--text-dim); }
+
+  @media (max-width:860px){
+    .shell{ grid-template-columns:1fr; }
+    .menu-btn{ display:inline-flex; }
+    .sidebar{ position:fixed; top:57px; left:0; bottom:0; width:280px; max-width:82vw; z-index:30; transform:translateX(-100%); transition:transform .2s ease; box-shadow:var(--shadow); }
+    .sidebar.open{ transform:translateX(0); }
+    .scrim{ display:none; position:fixed; inset:57px 0 0 0; background:rgba(0,0,0,.35); z-index:25; }
+    .scrim.show{ display:block; }
+    .main{ padding:24px 18px 90px; }
+    .progress-label{ display:none; }
+  }
+</style>
+<link rel="stylesheet" href="/fx3d.css"></head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <button class="menu-btn" id="menuBtn" aria-label="Toggle lesson menu">☰</button>
+    <div class="brand"><span class="brand-mark">FS</span><span>Full-Stack Foundations</span></div>
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <span class="progress-label" id="progressLabel">0 / 0 lessons</span>
+    </div>
+    <div class="stat-pill">🔥 <span id="streakVal">0</span> day streak</div>
+  </div>
+  <div class="scrim" id="scrim"></div>
+  <div class="shell">
+    <nav class="sidebar" id="sidebar"></nav>
+    <main class="main" id="main"></main>
+  </div>
+</div>
+
+<script>
+/* ---------- Lesson content ---------- */
+const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const cb = code => `<pre class="code-block">${esc(code)}</pre>`;
+
+const MODULES = [
+{
+  id:'fund', title:'Programming Fundamentals', lessons:[
+  { id:'vars', title:'Variables & Data Types', read:`
+    <p>A <strong>variable</strong> is a labeled box that holds a value. In JavaScript you create one with <code>let</code> (a value that can change) or <code>const</code> (a value that can't be reassigned).</p>
+    <p>Every value has a <strong>type</strong>. The three you'll use constantly: <strong>string</strong> (text, in quotes), <strong>number</strong> (no quotes), and <strong>boolean</strong> (<code>true</code>/<code>false</code>).</p>
+    ${cb(`let name = "Deepan";      // string\nconst age = 20;           // number\nlet isLearning = true;    // boolean\n\nconsole.log(name, age, isLearning);`)}
+    <p>Use <code>const</code> by default — it stops you from accidentally overwriting a value later. Switch to <code>let</code> only when you know the value needs to change (like a counter).</p>
+  `, blocks:[
+    { kind:'run', task:'Create a <code>const</code> called <code>city</code> holding your city as a string, and a <code>let</code> called <code>year</code> holding a number. Log both with <code>console.log</code>.',
+      starter:`// your code here\n`,
+      check: logs => logs.length>=1 && /[a-zA-Z]/.test(logs.join(' ')) && /\d/.test(logs.join(' ')),
+      hint:'Use console.log(city, year) — the output panel just needs to show both a word and a number.' },
+    { kind:'quiz', q:'Which keyword should you use by default for a value you don\'t plan to reassign?', options:['var','let','const'], correct:2,
+      explain:'const signals intent — this value shouldn\'t change — and JavaScript will error if you try to reassign it, catching bugs early.' }
+  ]},
+  { id:'cond', title:'Conditionals', read:`
+    <p>Programs make decisions with <code>if</code> / <code>else</code>. The code inside the block only runs when the condition evaluates to <code>true</code>.</p>
+    ${cb(`let score = 72;\n\nif (score >= 90) {\n  console.log("A grade");\n} else if (score >= 70) {\n  console.log("B grade");\n} else {\n  console.log("Needs work");\n}`)}
+    <p>Comparisons like <code>&gt;=</code>, <code>===</code> (equals), and <code>!==</code> (not equal) produce booleans, which is exactly what <code>if</code> needs. Always use <code>===</code>, not <code>==</code> — it avoids JavaScript's quirky type-conversion surprises.</p>
+  `, blocks:[
+    { kind:'run', task:'Write an <code>if/else</code> that logs <code>"weekday"</code> if a variable <code>day</code> is not <code>"Saturday"</code> or <code>"Sunday"</code>, else logs <code>"weekend"</code>. Test it with <code>day = "Tuesday"</code>.',
+      starter:`let day = "Tuesday";\n\n// your if/else here\n`,
+      check: logs => logs.join(' ').toLowerCase().includes('weekday'),
+      hint:'if (day !== "Saturday" && day !== "Sunday") { ... } else { ... }' },
+    { kind:'quiz', q:'What does <code>===</code> check that <code>==</code> doesn\'t?', options:['Nothing, they\'re identical','That the type also matches, not just the value','That the variable exists'], correct:1,
+      explain:'"5" == 5 is true (JS converts types first), but "5" === 5 is false — the types differ. === is the safer default.' }
+  ]},
+  { id:'loops', title:'Loops', read:`
+    <p>A <strong>loop</strong> repeats code without you copy-pasting it. The <code>for</code> loop is the workhorse: it needs a starting point, a stopping condition, and a step.</p>
+    ${cb(`for (let i = 1; i <= 5; i++) {\n  console.log("Rep " + i);\n}`)}
+    <p><code>while</code> loops repeat as long as a condition holds — useful when you don't know the exact number of repeats in advance.</p>
+    ${cb(`let tries = 0;\nwhile (tries < 3) {\n  console.log("Attempt " + tries);\n  tries++;\n}`)}
+  `, blocks:[
+    { kind:'run', task:'Use a <code>for</code> loop to log the numbers 1 through 5, each multiplied by 10 (so: 10, 20, 30, 40, 50).',
+      starter:`// your loop here\n`,
+      check: logs => logs.join(',').replace(/\s/g,'') === '10,20,30,40,50',
+      hint:'for (let i = 1; i <= 5; i++) { console.log(i * 10); }' },
+    { kind:'quiz', q:'What happens if a loop\'s stopping condition is never reached?', options:['It runs once and stops','An infinite loop — the program hangs','JavaScript automatically stops it after 5 reps'], correct:1,
+      explain:'This is the classic "infinite loop" bug — always double-check the condition actually becomes false eventually (e.g. i++ is present).' }
+  ]},
+  { id:'funcs', title:'Functions', read:`
+    <p>A <strong>function</strong> is a named, reusable block of logic. You define it once, then <em>call</em> it as many times as you need with different inputs (<strong>parameters</strong>).</p>
+    ${cb(`function greet(name) {\n  return "Hello, " + name + "!";\n}\n\nconsole.log(greet("Deepan"));\nconsole.log(greet("Priya"));`)}
+    <p><code>return</code> hands a value back to whoever called the function. A function without <code>return</code> just gives back <code>undefined</code> — a very common beginner bug is forgetting it.</p>
+  `, blocks:[
+    { kind:'run', task:'Write a function <code>double(n)</code> that returns <code>n * 2</code>. Then log <code>double(21)</code>.',
+      starter:`function double(n) {\n  // your code here\n}\n\nconsole.log(double(21));`,
+      check: logs => logs.join(' ').trim() === '42',
+      hint:'return n * 2; — and make sure you actually call double(21) inside console.log.' },
+    { kind:'quiz', q:'What does a function return if it has no <code>return</code> statement?', options:['0','An error','undefined'], correct:2,
+      explain:'JavaScript never errors on a missing return — it silently gives back undefined, which is why forgetting it is such a sneaky bug.' }
+  ]},
+  { id:'coll', title:'Arrays & Objects', read:`
+    <p>Real data comes in collections. An <strong>array</strong> is an ordered list; an <strong>object</strong> is a set of named fields (key/value pairs) — the shape you'll use for almost everything in a real app, from a user profile to a todo item.</p>
+    ${cb(`const fruits = ["apple", "banana", "mango"];\nconsole.log(fruits[0]);        // "apple"\nconsole.log(fruits.length);    // 3\n\nconst todo = {\n  title: "Learn functions",\n  done: false\n};\nconsole.log(todo.title);       // "Learn functions"`)}
+    <p>An array of objects is the pattern behind almost every list you'll ever render — a todo list, a product catalog, a user table.</p>
+  `, blocks:[
+    { kind:'run', task:'Create an object <code>task</code> with fields <code>title</code> ("Learn arrays") and <code>done</code> (false). Log <code>task.title</code>.',
+      starter:`// your code here\n`,
+      check: logs => logs.join(' ').toLowerCase().includes('learn arrays'),
+      hint:'const task = { title: "Learn arrays", done: false }; console.log(task.title);' },
+    { kind:'quiz', q:'Which of these best describes an array of objects, like <code>[{title:"A"},{title:"B"}]</code>?', options:['A single todo item','A list of records, each with its own fields — like rows in a table','An error, arrays can\'t hold objects'], correct:1,
+      explain:'This exact shape is what a database query or an API response usually hands you: a list of records.' }
+  ]}
+]},
+{
+  id:'web', title:'The Web Foundation', lessons:[
+  { id:'html', title:'HTML Structure', read:`
+    <p><strong>HTML</strong> describes the structure and meaning of a page — headings, paragraphs, lists, buttons — not how it looks. Every element is a tag, usually with an opening and closing pair.</p>
+    ${cb(`<h1>My Todo List</h1>\n<p>Things I need to do today.</p>\n<ul>\n  <li>Learn HTML</li>\n  <li>Learn CSS</li>\n</ul>`)}
+    <p>Use tags for what they <em>mean</em>, not how they look by default: <code>&lt;h1&gt;</code> for the main heading, <code>&lt;button&gt;</code> for a clickable action, <code>&lt;ul&gt;/&lt;li&gt;</code> for lists. This is called <strong>semantic HTML</strong>, and it matters for accessibility and search engines, not just style.</p>
+  `, blocks:[
+    { kind:'preview', task:'Edit the HTML below so the page has one <code>&lt;h1&gt;</code> titled "My First Page" and a <code>&lt;ul&gt;</code> with 3 <code>&lt;li&gt;</code> items of your choice. Watch the preview update.',
+      starter:`<h1>Hello</h1>\n<p>Edit me and watch the preview.</p>` }
+  ]},
+  { id:'css', title:'CSS Selectors & the Box Model', read:`
+    <p><strong>CSS</strong> controls appearance. A rule targets elements with a <strong>selector</strong>, then sets properties inside <code>{ }</code>.</p>
+    ${cb(`h1 {\n  color: #c8811f;\n  font-size: 32px;\n}\n\n.card {\n  padding: 16px;\n  border-radius: 8px;\n  background: #eee;\n}`)}
+    <p>Every element is a box with, from inside out: <strong>content</strong> → <strong>padding</strong> (inner space) → <strong>border</strong> → <strong>margin</strong> (outer space). This is the <strong>box model</strong>, and it explains 90% of "why is there weird spacing" bugs.</p>
+  `, blocks:[
+    { kind:'preview', task:'Style the box below: give it a background color, 16px of padding, and rounded corners using <code>border-radius</code>.',
+      starter:`<style>\n  .box { background: white; }\n</style>\n<div class="box">Style me!</div>` }
+  ]},
+  { id:'flex', title:'Layout with Flexbox', read:`
+    <p><strong>Flexbox</strong> is how modern layouts are built — a row or column of items that can grow, shrink, wrap, and space themselves automatically.</p>
+    ${cb(`.row {\n  display: flex;\n  gap: 12px;\n  align-items: center;\n  justify-content: space-between;\n}`)}
+    <p><code>display: flex</code> turns a container into a flex row. <code>gap</code> spaces the children evenly without margin hacks. <code>justify-content</code> controls horizontal spacing, <code>align-items</code> controls vertical alignment.</p>
+  `, blocks:[
+    { kind:'preview', task:'Turn the container into a flex row with 3 cards spaced evenly using <code>display:flex</code> and <code>gap</code>.',
+      starter:`<style>\n  .row { border:1px solid #ccc; padding:8px; }\n  .card { background:#e8a33d; padding:12px; border-radius:6px; }\n</style>\n<div class="row">\n  <div class="card">One</div>\n  <div class="card">Two</div>\n  <div class="card">Three</div>\n</div>` }
+  ]}
+]},
+{
+  id:'dom', title:'JavaScript in the Browser', lessons:[
+  { id:'select', title:'Selecting & Changing Elements', read:`
+    <p>The <strong>DOM</strong> (Document Object Model) is JavaScript's live view of the HTML page. <code>document.querySelector</code> finds an element; once you have it, you can read or change it.</p>
+    ${cb(`const heading = document.querySelector("h1");\nheading.textContent = "Updated!";\nheading.style.color = "teal";`)}
+    <p>This is how a page updates without reloading — JavaScript finds an element and mutates it directly. Every interactive web app is built on this idea.</p>
+  `, blocks:[
+    { kind:'quiz', q:'What does <code>document.querySelector(".card")</code> return if no element has that class?', options:['An empty object','null','Throws an error immediately'], correct:1,
+      explain:'It returns null — a very common bug is calling .textContent on that null and getting "cannot read property of null".' }
+  ]},
+  { id:'events', title:'Events', read:`
+    <p>An <strong>event listener</strong> runs a function when something happens — a click, a keypress, a form submit.</p>
+    ${cb(`const btn = document.querySelector("#addBtn");\nbtn.addEventListener("click", () => {\n  console.log("Button was clicked!");\n});`)}
+    <p>This click → function → DOM update loop is the entire mental model behind interactive UI: something happens, JavaScript reacts, the page changes.</p>
+  `, blocks:[
+    { kind:'run', task:'Write a function <code>handleClick()</code> that logs <code>"clicked!"</code>, then call it directly (we\'re simulating the click here since there\'s no real button in this sandbox).',
+      starter:`function handleClick() {\n  // your code here\n}\n\nhandleClick();`,
+      check: logs => logs.join(' ').toLowerCase().includes('clicked'),
+      hint:'console.log("clicked!"); inside the function body.' }
+  ]},
+  { id:'fetch', title:'Fetch & APIs', read:`
+    <p><code>fetch</code> is how the browser talks to a server over the network — the exact mechanism your frontend will use to call your own backend.</p>
+    ${cb(`fetch("/api/todos")\n  .then(res => res.json())\n  .then(data => console.log(data));\n\n// or, cleaner, with async/await:\nasync function loadTodos() {\n  const res = await fetch("/api/todos");\n  const data = await res.json();\n  console.log(data);\n}`)}
+    <p><code>fetch</code> returns a <strong>promise</strong> — a placeholder for a value that arrives later, since the network takes time. <code>await</code> pauses the function until it resolves, making async code read top-to-bottom like normal code.</p>
+  `, blocks:[
+    { kind:'quiz', q:'Why does fetch return a promise instead of the data directly?', options:['Because JSON is complicated','Because the network response takes time to arrive, and JS doesn\'t freeze while waiting','Because fetch is deprecated'], correct:1,
+      explain:'JavaScript is single-threaded — if fetch blocked until the response arrived, the whole page would freeze. Promises let it keep running and pick up the result later.' }
+  ]}
+]},
+{
+  id:'backend', title:'Backend with Node & Express', lessons:[
+  { id:'server', title:'What a Server Actually Does', read:`
+    <p>A <strong>server</strong> is just a program that stays running and waits for requests. When one arrives, it decides what to do and sends back a <strong>response</strong>. That's it — everything else is detail on top.</p>
+    ${cb(`const express = require("express");\nconst app = express();\n\napp.get("/", (req, res) => {\n  res.send("Hello from the server!");\n});\n\napp.listen(3000, () => console.log("Server running on port 3000"));`)}
+    <p><strong>Express</strong> is a library that makes writing a Node.js server much less tedious — it handles routing and request/response parsing so you don't build that from scratch. This very course app is being served to you by an Express server right now — check <code>server.js</code> in this project's folder.</p>
+  `, blocks:[
+    { kind:'quiz', q:'In the code above, what triggers the function passed to <code>app.get("/")</code>?', options:['The server starting up','A browser or client requesting the "/" path with a GET request','Every second, on a timer'], correct:1,
+      explain:'Route handlers only run when a matching request actually arrives — the server otherwise just sits idle, listening.' }
+  ]},
+  { id:'routes', title:'Routes & the Request/Response Cycle', read:`
+    <p>A <strong>route</strong> pairs an HTTP method (GET, POST, PUT, DELETE) with a URL path and a handler function. This is how a server exposes different actions.</p>
+    ${cb(`app.get("/todos", (req, res) => {\n  res.json(todos);           // read all\n});\n\napp.post("/todos", (req, res) => {\n  const newTodo = req.body;  // data sent by the client\n  todos.push(newTodo);\n  res.status(201).json(newTodo);\n});`)}
+    <p><strong>GET</strong> reads data, <strong>POST</strong> creates it, <strong>PUT/PATCH</strong> updates it, <strong>DELETE</strong> removes it — this is the <strong>CRUD</strong> pattern (Create, Read, Update, Delete), and it maps almost one-to-one onto how your database will be used.</p>
+  `, blocks:[
+    { kind:'quiz', q:'A client wants to mark a todo as done. Which HTTP method fits best?', options:['GET','POST or PUT/PATCH','DELETE'], correct:1,
+      explain:'GET only reads. DELETE removes. Changing an existing todo\'s "done" field is an update — POST is common for simple updates, PUT/PATCH is more precise.' },
+    { kind:'quiz', q:'What does <code>res.status(201)</code> communicate to the client?', options:['An error occurred','Nothing, it\'s just a formality','"Created" — the request succeeded and made a new resource'], correct:2,
+      explain:'HTTP status codes are a contract: 200s = success, 400s = client error (bad request), 500s = server error. 201 specifically means "created."' }
+  ]},
+  { id:'middleware', title:'Middleware', read:`
+    <p><strong>Middleware</strong> is a function that runs <em>between</em> the request arriving and the route handler responding — for logging, checking authentication, or parsing the request body.</p>
+    ${cb(`app.use(express.json()); // parses JSON bodies into req.body\n\nfunction requireLogin(req, res, next) {\n  if (!req.headers.authorization) {\n    return res.status(401).send("Not logged in");\n  }\n  next(); // pass control to the next handler\n}\n\napp.get("/dashboard", requireLogin, (req, res) => {\n  res.send("Welcome!");\n});`)}
+    <p>Calling <code>next()</code> is the key idea — it hands control forward. Forget it, and the request just hangs forever with no response.</p>
+  `, blocks:[
+    { kind:'quiz', q:'What happens if a middleware function never calls <code>next()</code> and never sends a response?', options:['Express automatically moves on after 1 second','The request hangs indefinitely, and the client eventually times out','Nothing, it\'s optional'], correct:1,
+      explain:'This is a classic real bug — a forgotten next() silently stalls the whole request with no error message, which makes it especially annoying to debug.' }
+  ]}
+]},
+{
+  id:'db2', title:'Databases', lessons:[
+  { id:'why', title:'Why Databases (vs Files or Memory)', read:`
+    <p>You could store data in a plain array in your server's memory — but restart the server, and it's gone. A <strong>database</strong> persists data to disk, and is built to handle many people reading and writing at once without corrupting data.</p>
+    <p>Relational databases (MySQL, PostgreSQL) organize data into <strong>tables</strong> — think spreadsheets that can reference each other. This fits data with clear structure: users, orders, todos.</p>
+    ${cb(`// In-memory (lost on restart) — fine for learning, not for real apps\nlet todos = [];\n\n// vs a real database query\nSELECT * FROM todos WHERE user_id = 5;`)}
+  `, blocks:[
+    { kind:'quiz', q:'What is the main risk of storing your app\'s data only in a JavaScript array in server memory?', options:['It\'s too slow','All data is lost when the server restarts or crashes','It uses too much disk space'], correct:1,
+      explain:'Memory is wiped on restart — this is exactly why the Auction System project you looked at earlier uses a real MySQL database instead of an array.' }
+  ]},
+  { id:'schema', title:'Tables, Rows, and Schema', read:`
+    <p>A <strong>table</strong> has fixed <strong>columns</strong> (fields, each with a type) and any number of <strong>rows</strong> (records). The column definitions are the <strong>schema</strong> — the blueprint for what every row must look like.</p>
+    ${cb(`CREATE TABLE todos (\n  id INT PRIMARY KEY AUTO_INCREMENT,\n  title VARCHAR(200) NOT NULL,\n  done BOOLEAN DEFAULT FALSE,\n  user_id INT,\n  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);`)}
+    <p><code>PRIMARY KEY</code> uniquely identifies each row. <code>user_id</code> here is a <strong>foreign key</strong> — a pointer to a row in a <code>users</code> table, which is how tables relate to each other.</p>
+  `, blocks:[
+    { kind:'quiz', q:'What is a "foreign key" for, in plain terms?', options:['A password for the database','A column that points to a row in another table, linking them','A key that unlocks admin access'], correct:1,
+      explain:'It\'s how "this todo belongs to this user" gets represented — todos.user_id points at users.id.' }
+  ]},
+  { id:'sql', title:'CRUD with SQL', read:`
+    <p>The four SQL statements you'll use constantly map directly onto CRUD:</p>
+    ${cb(`-- Create\nINSERT INTO todos (title, user_id) VALUES ("Learn SQL", 1);\n\n-- Read\nSELECT * FROM todos WHERE user_id = 1;\n\n-- Update\nUPDATE todos SET done = TRUE WHERE id = 4;\n\n-- Delete\nDELETE FROM todos WHERE id = 4;`)}
+    <p>Notice every UPDATE and DELETE has a <code>WHERE</code> clause. Forget it, and you update or delete <em>every row in the table</em> — one of the most common and most damaging beginner mistakes.</p>
+  `, blocks:[
+    { kind:'quiz', q:'What happens if you run <code>DELETE FROM todos;</code> with no WHERE clause?', options:['Nothing, SQL requires a WHERE clause','Every row in the todos table is deleted','Only the first row is deleted'], correct:1,
+      explain:'This is genuinely one of the most feared mistakes in real jobs — always test a SELECT with the same WHERE clause first before running DELETE or UPDATE.' }
+  ]}
+]},
+{
+  id:'git', title:'Git & Deployment', lessons:[
+  { id:'basics', title:'Git Basics', read:`
+    <p><strong>Git</strong> tracks every change to your code over time, so you can undo mistakes and see history. The core loop: edit files → <strong>stage</strong> the ones you want to save → <strong>commit</strong> them with a message.</p>
+    ${cb(`git status            # what changed?\ngit add server.js     # stage one file\ngit commit -m "Add login route"\ngit log                # see history`)}
+    <p>A commit is a snapshot, not a diff-in-place — this is why Git lets you go back to any earlier point safely.</p>
+  `, blocks:[
+    { kind:'quiz', q:'What does <code>git add</code> actually do?', options:['Uploads the file to GitHub','Stages the file — marks it to be included in the next commit','Permanently saves the file to history'], correct:1,
+      explain:'Staging and committing are two separate steps on purpose — it lets you build up exactly the set of changes you want in one commit before saving it.' }
+  ]},
+  { id:'branch', title:'Branches & Merging', read:`
+    <p>A <strong>branch</strong> is an independent line of work — you can experiment or build a feature without touching the working <code>main</code> branch until it's ready.</p>
+    ${cb(`git checkout -b add-search   # create + switch to a new branch\n# ...make changes, commit them...\ngit checkout main\ngit merge add-search          # bring the changes into main`)}
+    <p>A <strong>merge conflict</strong> happens when two branches changed the same lines differently — Git can't guess which you want, so it asks you to resolve it by hand.</p>
+  `, blocks:[
+    { kind:'quiz', q:'Why use a separate branch instead of just editing main directly?', options:['Branches are required by GitHub','It keeps main stable and working while you experiment or build something risky','It makes the repository smaller'], correct:1,
+      explain:'This is exactly why teams (and solo developers) branch — main should always be in a working state that\'s safe to deploy.' }
+  ]},
+  { id:'deploy', title:'Shipping It', read:`
+    <p><strong>Deployment</strong> means putting your app on a server the public internet can reach, instead of just your own machine (<code>localhost</code>).</p>
+    <p>A typical modern setup: your code lives on GitHub → a hosting platform (Render, Railway, Vercel) watches the repo → on every push to <code>main</code>, it automatically rebuilds and redeploys. This is called <strong>CI/CD</strong> (continuous integration / continuous deployment).</p>
+    ${cb(`# .env holds secrets locally — NEVER commit this file\nDB_PASSWORD=supersecret123\n\n# On the host, the same values are set as environment variables\n# in the platform's dashboard, not in your code`)}
+    <p>Secrets (passwords, API keys) never go into your code or Git history — they're injected as environment variables at runtime, on your machine and on the host.</p>
+  `, blocks:[
+    { kind:'quiz', q:'Why should a .env file with real passwords never be committed to Git?', options:['It makes the repo too large','Git history is effectively permanent and often shared/public — a committed secret is compromised', 'It slows down git commands'], correct:1,
+      explain:'Even if you delete it in a later commit, it still exists in history unless you rewrite it — treat any committed secret as burned and rotate it immediately.' }
+  ]}
+]},
+{
+  id:'capstone', title:'Capstone: Build the Todo App', lessons:[
+  { id:'plan', title:'Plan the Architecture', read:`
+    <p>Before writing code, sketch the shape of the system. For the todo app we started together, that's:</p>
+    <ul>
+      <li><strong>Frontend</strong> — plain HTML/CSS/JS, renders todos, sends requests on add/complete/delete</li>
+      <li><strong>Backend</strong> — Node + Express, exposes <code>/todos</code> routes (GET, POST, PATCH, DELETE)</li>
+      <li><strong>Database</strong> — SQLite file, one <code>todos</code> table</li>
+    </ul>
+    <p>Draw this out yourself before touching code: boxes for frontend/backend/database, arrows for the requests between them. If you can draw it and explain each arrow, you understand the architecture — which is exactly what an interviewer will ask you to do.</p>
+  `, blocks:[
+    { kind:'quiz', q:'Which layer is responsible for permanently storing a todo, even after the server restarts?', options:['The frontend','The backend/Express server','The database'], correct:2,
+      explain:'The backend is a middleman — it processes requests but shouldn\'t be the permanent home for data. That\'s the database\'s job.' }
+  ]},
+  { id:'backend-build', title:'Build the Backend', read:`
+    <p>Checklist for the backend half of the project (do this in your <code>my-todo-app</code> folder):</p>
+  `, checklist:[
+    'Run npm init -y to create package.json',
+    'Run npm install express to add the Express library',
+    'Create server.js with a GET /todos route returning a hardcoded array',
+    'Add app.listen(3000, ...) and confirm it runs with node server.js',
+    'Add POST /todos that appends a new todo (in-memory array is fine for now)',
+    'Test both routes with a browser or a tool like curl/Postman'
+  ]},
+  { id:'frontend-build', title:'Connect the Frontend', read:`
+    <p>Checklist for wiring the frontend to your running backend:</p>
+  `, checklist:[
+    'Create index.html with an input, an "Add" button, and an empty list container',
+    'On page load, fetch("/todos") and render each item into the list',
+    'On button click, POST the new todo to the server, then re-render the list',
+    'Add a way to mark a todo done (PATCH or POST to an /todos/:id/toggle route)',
+    'Open the browser console and watch the network tab as you click — see the real request/response cycle'
+  ]},
+  { id:'reflect', title:'Ship & Reflect', read:`
+    <p>Once it works end-to-end, the real learning happens in reflection. Answer these for yourself, in writing:</p>
+    <ul>
+      <li>Walk through what happens, file by file, when a user clicks "Add"</li>
+      <li>What would break first if 1,000 people used this at once?</li>
+      <li>What's the one part you're still fuzzy on?</li>
+    </ul>
+    <p class="callout">This is the exact exercise from your interview-prep plan — if you can answer these three questions cold, you can defend this project in an interview.</p>
+  `, blocks:[
+    { kind:'quiz', q:'You\'re asked in an interview: "why does the frontend never talk to the database directly?" What\'s the best answer?', options:['Because HTML can\'t connect to databases','Because it centralizes validation, security, and business logic in one place (the backend), instead of trusting the client', 'There\'s no real reason, it\'s just convention'], correct:1,
+      explain:'This separation is the backbone of almost every real web app\'s security model — never trust the client, validate and control access on the server.' }
+  ]}
+]}
+];
+
+/* ---------- State ---------- */
+let progress = { completed:{}, quizAnswers:{}, streak:0, lastVisit:null };
+let openModule = MODULES[0].id;
+let activeLessonId = MODULES[0].lessons[0].id;
+
+const allLessons = MODULES.flatMap(m => m.lessons.map(l => ({...l, moduleId:m.id, moduleTitle:m.title})));
+
+function isLessonDone(id){ return !!progress.completed[id]; }
+
+function computeOverall(){
+  const total = allLessons.length;
+  const done = allLessons.filter(l => isLessonDone(l.id)).length;
+  return {total, done};
+}
+
+/* ---------- Persistence (local file server: saved via /api/progress) ---------- */
+async function loadProgress(){
+  try{
+    const res = await fetch('/api/progress');
+    if (res.ok){
+      const d = await res.json();
+      progress = { ...progress, ...d };
+    }
+  }catch(e){
+    try{
+      const raw = localStorage.getItem('fsf-progress');
+      if (raw) progress = {...progress, ...JSON.parse(raw)};
+    }catch(e2){}
+  }
+  updateStreak();
+  render();
+}
+
+function updateStreak(){
+  const today = new Date().toDateString();
+  if (progress.lastVisit === today) return;
+  const y = new Date(); y.setDate(y.getDate()-1);
+  progress.streak = (progress.lastVisit === y.toDateString()) ? (progress.streak||0)+1 : 1;
+  progress.lastVisit = today;
+  saveProgress();
+}
+
+let saveTimer = null;
+function saveProgress(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    const body = JSON.stringify({
+      completed: progress.completed, quizAnswers: progress.quizAnswers,
+      streak: progress.streak, lastVisit: progress.lastVisit
+    });
+    try{
+      await fetch('/api/progress', { method:'POST', headers:{'Content-Type':'application/json'}, body });
+    }catch(e){
+      try{ localStorage.setItem('fsf-progress', body); }catch(e2){}
+    }
+  }, 250);
+}
+
+function markLessonDone(id){
+  if (!progress.completed[id]){
+    progress.completed[id] = true;
+    saveProgress();
+    renderTopbar();
+    renderSidebar();
+  }
+}
+
+/* ---------- Rendering ---------- */
+function renderTopbar(){
+  const {total, done} = computeOverall();
+  document.getElementById('progressFill').style.width = total ? (done/total*100)+'%' : '0%';
+  document.getElementById('progressLabel').textContent = `${done} / ${total} lessons`;
+  document.getElementById('streakVal').textContent = progress.streak || 0;
+}
+
+function renderSidebar(){
+  const nav = document.getElementById('sidebar');
+  nav.innerHTML = '';
+  MODULES.forEach((mod, mi) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'module' + (openModule===mod.id ? ' open' : '');
+    const doneCount = mod.lessons.filter(l=>isLessonDone(l.id)).length;
+    wrap.innerHTML = `
+      <button class="module-head" data-mod="${mod.id}">
+        <span class="module-idx">${String(mi+1).padStart(2,'0')}</span>
+        <span class="module-title">${mod.title}</span>
+        <span class="module-count">${doneCount}/${mod.lessons.length}</span>
+        <span class="module-chev">▶</span>
+      </button>
+      <div class="lesson-list">
+        ${mod.lessons.map(l => `
+          <button class="lesson-item ${activeLessonId===l.id?'active':''}" data-lesson="${l.id}">
+            <span class="lesson-dot ${isLessonDone(l.id)?'done':''}">${isLessonDone(l.id)?'✓':''}</span>
+            <span>${l.title}</span>
+          </button>`).join('')}
+      </div>`;
+    nav.appendChild(wrap);
+  });
+  nav.querySelectorAll('.module-head').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.mod;
+      openModule = (openModule===id) ? null : id;
+      renderSidebar();
+    });
+  });
+  nav.querySelectorAll('.lesson-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeLessonId = btn.dataset.lesson;
+      renderMain();
+      renderSidebar();
+      closeSidebarMobile();
+      document.getElementById('main').scrollTop = 0;
+    });
+  });
+}
+
+function findLesson(id){ return allLessons.find(l=>l.id===id); }
+function neighborLesson(id, dir){
+  const idx = allLessons.findIndex(l=>l.id===id);
+  return allLessons[idx+dir] || null;
+}
+
+function renderMain(){
+  const main = document.getElementById('main');
+  const lesson = findLesson(activeLessonId);
+  if (!lesson){ main.innerHTML = `<div class="empty-state"><h2>Pick a lesson</h2></div>`; return; }
+
+  let blocksHtml = '';
+  if (lesson.checklist){
+    const stateKey = 'chk_'+lesson.id;
+    const saved = progress.quizAnswers[stateKey] || [];
+    blocksHtml = `<div class="checklist">${lesson.checklist.map((item,i)=>`
+      <label class="check-row">
+        <input type="checkbox" data-chk="${i}" ${saved.includes(i)?'checked':''}/>
+        <span>${item}</span>
+      </label>`).join('')}</div>
+      <div class="run-row"><button class="btn btn-primary" id="chkComplete">Mark lesson complete</button></div>`;
+  } else {
+    blocksHtml = (lesson.blocks||[]).map((b,i) => renderBlock(lesson, b, i)).join('');
+  }
+
+  main.innerHTML = `
+    <div class="crumbs">${lesson.moduleTitle}</div>
+    <h1 class="lesson-title">${lesson.title}</h1>
+    <div class="lesson-body">${lesson.read || ''}</div>
+    ${blocksHtml}
+    <div class="lesson-nav">
+      ${prevNextBtn(lesson,-1,'← Previous')}
+      ${prevNextBtn(lesson,1,'Next →')}
+    </div>
+  `;
+  wireBlocks(lesson);
+
+  if (lesson.checklist){
+    const btn = document.getElementById('chkComplete');
+    main.querySelectorAll('[data-chk]').forEach(chk => {
+      chk.addEventListener('change', () => {
+        const checked = [...main.querySelectorAll('[data-chk]')].map((c,i)=>c.checked?i:null).filter(v=>v!==null);
+        progress.quizAnswers[stateKeyOf(lesson)] = checked;
+        saveProgress();
+      });
+    });
+    btn.addEventListener('click', () => { markLessonDone(lesson.id); renderMain(); });
+  }
+}
+function stateKeyOf(lesson){ return 'chk_'+lesson.id; }
+
+function prevNextBtn(lesson, dir, label){
+  const n = neighborLesson(lesson.id, dir);
+  if (!n) return `<span></span>`;
+  return `<button class="btn btn-ghost" data-goto="${n.id}">${label}</button>`;
+}
+
+function renderBlock(lesson, b, i){
+  const key = lesson.id+'_'+i;
+  if (b.kind==='run'){
+    return `<div class="block" data-block="${key}">
+      <div class="block-label">⚡ Try it</div>
+      <div class="block-task">${b.task}</div>
+      <div class="editor"><textarea spellcheck="false" data-editor="${key}">${esc(b.starter)}</textarea></div>
+      <div class="run-row">
+        <button class="btn btn-primary" data-run="${key}">Run code</button>
+        <button class="btn btn-ghost" data-hint="${key}">Show hint</button>
+      </div>
+      <div class="run-output pending" data-out="${key}" hidden></div>
+      <div class="hint" data-hintbox="${key}" hidden>${b.hint}</div>
+    </div>`;
+  }
+  if (b.kind==='preview'){
+    return `<div class="block" data-block="${key}">
+      <div class="block-label">🖼 Live preview</div>
+      <div class="block-task">${b.task}</div>
+      <div class="editor"><textarea spellcheck="false" data-pedit="${key}">${esc(b.starter)}</textarea></div>
+      <div class="run-row"><button class="btn btn-ghost" data-refresh="${key}">Refresh preview</button></div>
+      <iframe class="preview-frame" data-frame="${key}" title="preview"></iframe>
+      <div class="run-row"><button class="btn btn-primary" data-seen="${key}">I built it — mark complete</button></div>
+    </div>`;
+  }
+  if (b.kind==='quiz'){
+    const answered = progress.quizAnswers[key];
+    return `<div class="block" data-block="${key}">
+      <div class="block-label">🧠 Check your understanding</div>
+      <div class="block-task">${b.q}</div>
+      <div data-quiz="${key}">
+        ${b.options.map((opt,oi)=>`<button class="quiz-opt ${answered!==undefined ? (oi===b.correct?'correct':(oi===answered?'incorrect':'')) : ''}" data-opt="${oi}" data-key="${key}">${opt}</button>`).join('')}
+      </div>
+      ${answered!==undefined ? `<div class="quiz-explain">${b.explain}</div>` : ''}
+    </div>`;
+  }
+  return '';
+}
+
+function wireBlocks(lesson){
+  const main = document.getElementById('main');
+  main.querySelectorAll('[data-goto]').forEach(el => el.addEventListener('click', () => {
+    activeLessonId = el.dataset.goto; renderMain(); renderSidebar(); main.scrollTop=0;
+  }));
+
+  (lesson.blocks||[]).forEach((b,i) => {
+    const key = lesson.id+'_'+i;
+    if (b.kind==='run'){
+      const runBtn = main.querySelector(`[data-run="${key}"]`);
+      const hintBtn = main.querySelector(`[data-hint="${key}"]`);
+      runBtn.addEventListener('click', () => {
+        const code = main.querySelector(`[data-editor="${key}"]`).value;
+        const out = main.querySelector(`[data-out="${key}"]`);
+        const logs = [];
+        try{
+          const fn = new Function('console', code);
+          fn({ log: (...args) => logs.push(args.map(a=>typeof a==='object'?JSON.stringify(a):String(a)).join(' ')) });
+          const pass = b.check(logs);
+          out.hidden = false;
+          out.className = 'run-output ' + (pass?'pass':'fail');
+          out.textContent = (logs.join('\n')||'(no output)') + (pass?'\n\n✓ Correct!':'\n\n✗ Not quite — check the task above.');
+          if (pass) checkBlockAndMaybeCompleteLesson(lesson, key, true);
+        }catch(e){
+          out.hidden = false; out.className = 'run-output fail';
+          out.textContent = 'Error: ' + e.message;
+        }
+      });
+      hintBtn.addEventListener('click', () => {
+        const hb = main.querySelector(`[data-hintbox="${key}"]`);
+        hb.hidden = !hb.hidden;
+      });
+    }
+    if (b.kind==='preview'){
+      const frame = main.querySelector(`[data-frame="${key}"]`);
+      const edit = main.querySelector(`[data-pedit="${key}"]`);
+      const refresh = () => { frame.srcdoc = edit.value; };
+      refresh();
+      main.querySelector(`[data-refresh="${key}"]`).addEventListener('click', refresh);
+      main.querySelector(`[data-seen="${key}"]`).addEventListener('click', () => {
+        progress.quizAnswers[key] = true; saveProgress();
+        checkBlockAndMaybeCompleteLesson(lesson, key, true);
+      });
+    }
+    if (b.kind==='quiz'){
+      main.querySelectorAll(`[data-key="${key}"]`).forEach(optBtn => {
+        optBtn.addEventListener('click', () => {
+          const oi = Number(optBtn.dataset.opt);
+          progress.quizAnswers[key] = oi;
+          saveProgress();
+          checkBlockAndMaybeCompleteLesson(lesson, key, oi===b.correct);
+          renderMain();
+        });
+      });
+    }
+  });
+}
+
+function checkBlockAndMaybeCompleteLesson(lesson, key, thisBlockOk){
+  const total = (lesson.blocks||[]).length;
+  let satisfied = 0;
+  (lesson.blocks||[]).forEach((b,i) => {
+    const k = lesson.id+'_'+i;
+    if (b.kind==='quiz' && progress.quizAnswers[k]!==undefined) satisfied++;
+    else if (b.kind==='preview' && progress.quizAnswers[k]) satisfied++;
+    else if (b.kind==='run' && k===key && thisBlockOk) satisfied++;
+    else if (b.kind==='run' && k!==key && progress.quizAnswers['done_'+k]) satisfied++;
+  });
+  if (thisBlockOk && key) progress.quizAnswers['done_'+key] = true;
+  if (total===0 || satisfied>=total) markLessonDone(lesson.id);
+}
+
+/* ---------- Mobile sidebar ---------- */
+function closeSidebarMobile(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('scrim').classList.remove('show');
+}
+document.getElementById('menuBtn').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('scrim').classList.toggle('show');
+});
+document.getElementById('scrim').addEventListener('click', closeSidebarMobile);
+
+/* ---------- Boot ---------- */
+function render(){ renderTopbar(); renderSidebar(); renderMain(); }
+render();
+loadProgress();
+</script>
+<script src="/fx3d.js" defer></script></body>
+</html>

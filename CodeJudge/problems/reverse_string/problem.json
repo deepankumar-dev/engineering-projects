@@ -1,0 +1,12 @@
+{
+  "id": "reverse_string",
+  "title": "Reverse a String",
+  "description": "Read a line of text from stdin and print it reversed.",
+  "time_limit_seconds": 5,
+  "memory_limit": "256m",
+  "test_cases": [
+    { "input": "hello\n", "expected_output": "olleh" },
+    { "input": "racecar\n", "expected_output": "racecar" },
+    { "input": "CodeJudge\n", "expected_output": "egduJedoC" }
+  ]
+}

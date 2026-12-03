@@ -1,0 +1,12 @@
+{
+  "id": "max_of_list",
+  "title": "Maximum of a List",
+  "description": "Read n on the first line, then n space-separated integers on the second line. Print the maximum.",
+  "time_limit_seconds": 5,
+  "memory_limit": "256m",
+  "test_cases": [
+    { "input": "5\n3 1 4 1 5\n", "expected_output": "5" },
+    { "input": "3\n-10 -2 -30\n", "expected_output": "-2" },
+    { "input": "1\n42\n", "expected_output": "42" }
+  ]
+}

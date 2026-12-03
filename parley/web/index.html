@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parley</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top"><b class="logo">Parley</b>
+  <nav><button data-tab="setup">Call</button><button data-tab="review">Review <i id="dueBadge"></i></button><button data-tab="progress">Progress</button></nav>
+  <span id="xpChip" class="chip"></span>
+  <span id="statusDots" title="Ollama / speech-to-text / text-to-speech"></span></header>
+
+<main>
+<section id="setup" class="tab">
+  <h1>Who do you want to talk to today?</h1>
+  <div class="grid">
+    <label>Language<select id="language"></select></label>
+    <label>Your level<select id="level"><option>beginner</option><option>intermediate</option><option>advanced</option></select></label>
+    <label>Your native language<input id="native" value="English"></label>
+    <label>Topic<input id="topic" value="Ordering food at a restaurant"></label>
+  </div>
+  <div class="chips" id="chips"></div>
+  <button id="start" class="primary">Start call</button>
+  <p id="setupMsg" class="hint"></p>
+</section>
+
+<section id="review" class="tab" hidden>
+  <h1>Review</h1><p class="hint">Cards are made automatically from your mistakes. Rate how well you remembered.</p>
+  <div id="card"></div>
+</section>
+
+<section id="progress" class="tab" hidden>
+  <h1>Progress</h1>
+  <div class="stats" id="stats"></div>
+  <h3 class="sub">Last 4 weeks</h3><div id="cal"></div>
+  <label style="margin-top:1rem">Daily goal (your messages) <input id="goal" type="number" min="1" max="100" style="width:5rem"></label>
+</section>
+</main>
+
+<!-- full-screen call -->
+<div id="call" hidden>
+  <div class="callTop"><span id="timer">00:00</span><span id="topicLbl"></span><span id="state">connecting…</span></div>
+  <div class="stage">
+    <canvas id="face" width="480" height="480"></canvas>
+    <video id="self" autoplay muted playsinline hidden></video>
+  </div>
+  <div id="live" aria-live="polite"></div>
+  <div id="latency" class="hint"></div>
+  <aside id="drawer" hidden><div id="captions"></div></aside>
+  <form id="textForm" hidden><input id="textIn" placeholder="Type instead of speaking…" autocomplete="off"><button>Send</button></form>
+  <div class="bar">
+    <button id="mic" class="ctl" title="Hold to talk" disabled>🎤<small>hold</small></button>
+    <button id="hands" class="ctl" title="Hands-free: speak, then pause" disabled>👐<small>hands-free</small></button>
+    <button id="cam" class="ctl" title="Show your camera to yourself (never uploaded)">📷<small>camera</small></button>
+    <button id="kb" class="ctl" title="Type">⌨️<small>type</small></button>
+    <button id="tx" class="ctl" title="Transcript">💬<small>transcript</small></button>
+    <button id="hang" class="ctl end" title="End call">⏻<small>end</small></button>
+  </div>
+</div>
+
+<div id="modal" hidden><div class="sheet" id="sheet"></div></div>
+<script src="app.js"></script>
+</body>
+</html>
